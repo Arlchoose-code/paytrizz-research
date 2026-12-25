@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Newsreader, Plus_Jakarta_Sans, Fragment_Mono } from "next/font/google";
-import { Toaster } from "sonner";
+import { DeferredToaster } from "@/components/shared/DeferredToaster";
 import { getPublicSettingsMap } from "@/lib/settings";
 import { formatPageTitle, resolveMediaUrl, resolveSiteUrl } from "@/lib/seo";
 import "./globals.css";
@@ -25,6 +25,7 @@ const fragmentMono = Fragment_Mono({
   weight: ["400"],
   variable: "--font-fragment-mono",
   display: "swap",
+  preload: false,
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -65,17 +66,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-[#F7F6F2] text-[#1D2023] font-sans antialiased">
         {children}
-        <Toaster
-          position="top-right"
-          richColors
-          closeButton
-          toastOptions={{
-            style: {
-              borderRadius: "8px",
-              border: "1px solid #E5E2D9",
-            },
-          }}
-        />
+        <DeferredToaster />
       </body>
     </html>
   );

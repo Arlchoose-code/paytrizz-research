@@ -1,6 +1,7 @@
 import React from "react";
 import { Navbar } from "@/components/public/Navbar";
 import { Footer } from "@/components/public/Footer";
+import { SafeEmailLink } from "@/components/public/SafeEmailLink";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { serverFetchBackend } from "@/lib/api/bff";
 import { getPublicSettingsMap } from "@/lib/settings";
@@ -51,12 +52,10 @@ export default async function PublicLayout({ children }: { children: React.React
           {settings.contact_email && (
             <p className="pt-2 font-mono text-xs text-[#5A6068]">
               Contact:{" "}
-              <a
-                href={`mailto:${settings.contact_email}`}
+              <SafeEmailLink
+                email={settings.contact_email}
                 className="text-[#1D2023] underline underline-offset-4"
-              >
-                {settings.contact_email}
-              </a>
+              />
             </p>
           )}
         </div>

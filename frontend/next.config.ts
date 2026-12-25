@@ -30,6 +30,18 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  experimental: {
+    inlineCss: true,
+    optimizePackageImports: ["lucide-react"],
+  },
+  turbopack: {
+    resolveAlias: {
+      "../build/polyfills/polyfill-module": "./lib/empty-polyfill.js",
+      "../build/polyfills/polyfill-module.js": "./lib/empty-polyfill.js",
+      "next/dist/build/polyfills/polyfill-module": "./lib/empty-polyfill.js",
+      "next/dist/build/polyfills/polyfill-module.js": "./lib/empty-polyfill.js",
+    },
+  },
   async headers() {
     return [
       {

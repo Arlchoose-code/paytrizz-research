@@ -1,6 +1,7 @@
 import { buildPageMetadata, requireActivePage } from "@/lib/seo";
 import { getPublicSettingsMap } from "@/lib/settings";
 import { ContactForm } from "@/components/public/ContactForm";
+import { SafeEmailLink } from "@/components/public/SafeEmailLink";
 
 export async function generateMetadata() {
   return buildPageMetadata("contact", {
@@ -32,9 +33,10 @@ export default async function ContactPage() {
           <div className="rounded-2xl border border-[#E5E2D9] bg-[#FAFAF7] p-6 space-y-3 text-sm">
             <div>
               <div className="font-mono text-[10px] uppercase tracking-widest text-[#5A6068]">Direct Desk</div>
-              <a href={`mailto:${contactEmail}`} className="font-medium text-[#1D2023] underline decoration-[#FCCF00] decoration-2">
-                {contactEmail}
-              </a>
+              <SafeEmailLink
+                email={contactEmail}
+                className="font-medium text-[#1D2023] underline decoration-[#FCCF00] decoration-2"
+              />
             </div>
             {contactPhone && (
               <div>

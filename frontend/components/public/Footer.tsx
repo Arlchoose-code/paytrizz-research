@@ -1,13 +1,18 @@
 "use client";
 
 import React, { useCallback, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { toast } from "sonner";
 import type { SocialLink } from "@/types";
 import { apiFetch } from "@/lib/api/client";
 import { safeHref } from "@/lib/utils/sanitize";
 import { SocialIcon } from "@/components/shared/SocialIcon";
-import { TurnstileWidget } from "@/components/shared/TurnstileWidget";
+import { SafeEmailLink } from "@/components/public/SafeEmailLink";
+
+const TurnstileWidget = dynamic(
+  () => import("@/components/shared/TurnstileWidget").then((m) => m.TurnstileWidget),
+  { ssr: false }
+);
 
 interface FooterProps {
   siteName: string;
@@ -53,6 +58,7 @@ export function Footer({
     if (!email.trim()) return;
     if (turnstileEnabled && !turnstileToken) {
       setShowTurnstile(true);
+      const { toast } = await import("sonner");
       toast.info("Please complete the security verification below.");
       return;
     }
@@ -66,12 +72,14 @@ export function Footer({
           turnstile_token: turnstileEnabled ? turnstileToken : undefined,
         }),
       });
+      const { toast } = await import("sonner");
       toast.success("Subscribed to research dispatches!");
       setEmail("");
       setTurnstileToken("");
       setShowTurnstile(false);
     } catch (err) {
       if (turnstileEnabled) setResetSignal((s) => s + 1);
+      const { toast } = await import("sonner");
       toast.error(err instanceof Error ? err.message : "Could not subscribe");
     } finally {
       setSubmitting(false);
@@ -110,7 +118,7 @@ export function Footer({
                     if (turnstileEnabled && !showTurnstile) setShowTurnstile(true);
                   }}
                   placeholder="you@organization.com"
-                  className="flex-1 h-11 rounded-full border border-white/20 bg-white/5 px-4 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-[#FCCF00]"
+                  className="flex-1 h-11 rounded-full border border-white/20 bg-white/5 px-4 text-sm text-white placeholder:text-white/60 focus:outline-none focus:border-[#FCCF00]"
                 />
                 <button
                   type="submit"
@@ -133,7 +141,7 @@ export function Footer({
 
           <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-8 text-sm">
             <div className="space-y-3">
-              <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/40">Research</div>
+              <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/70">Research</div>
               <ul className="space-y-2 text-white/80">
                 {isOn("models") && <li><Link href="/models" className="hover:text-[#FCCF00] transition-colors">AI Models</Link></li>}
                 {isOn("research") && <li><Link href="/research" className="hover:text-[#FCCF00] transition-colors">Papers</Link></li>}
@@ -141,7 +149,7 @@ export function Footer({
               </ul>
             </div>
             <div className="space-y-3">
-              <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/40">Applied</div>
+              <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/70">Applied</div>
               <ul className="space-y-2 text-white/80">
                 {isOn("work") && <li><Link href="/work" className="hover:text-[#FCCF00] transition-colors">Case Studies</Link></li>}
                 {isOn("team") && <li><Link href="/team" className="hover:text-[#FCCF00] transition-colors">Team</Link></li>}
@@ -149,16 +157,21 @@ export function Footer({
               </ul>
             </div>
             <div className="space-y-3">
-              <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/40">Connect</div>
+              <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/70">Connect</div>
               <ul className="space-y-2 text-white/80">
                 {isOn("contact") && <li><Link href="/contact" className="hover:text-[#FCCF00] transition-colors">Contact</Link></li>}
-                <li><a href={`mailto:${contactEmail}`} className="hover:text-[#FCCF00] transition-colors break-all">{contactEmail}</a></li>
-                {contactPhone && <li className="text-white/70">{contactPhone}</li>}
-                {contactAddress && <li className="text-white/60 text-xs">{contactAddress}</li>}
+                <li>
+                  <SafeEmailLink
+                    email={contactEmail}
+                    className="hover:text-[#FCCF00] transition-colors break-all"
+                  />
+                </li>
+                {contactPhone && <li className="text-white/75">{contactPhone}</li>}
+                {contactAddress && <li className="text-white/75 text-xs">{contactAddress}</li>}
               </ul>
             </div>
             <div className="space-y-3">
-              <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/40">Channels</div>
+              <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/70">Channels</div>
               <ul className="space-y-2.5 text-white/80">
                 {socials.filter((s) => s.is_active).map((s) => (
                   <li key={s.id}>
@@ -174,14 +187,14 @@ export function Footer({
                   </li>
                 ))}
                 {socials.filter((s) => s.is_active).length === 0 && (
-                  <li className="text-white/40 text-xs">GitHub, Hugging Face</li>
+                  <li className="text-white/70 text-xs">GitHub, Hugging Face</li>
                 )}
               </ul>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 py-6 text-xs text-white/50">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 py-6 text-xs text-white/70">
           <p>{copyright || `© ${new Date().getFullYear()} ${siteName}. ${tagline || "All rights reserved."}`}</p>
           <div className="flex items-center gap-5">
             {isOn("privacy") && <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>}
@@ -191,7 +204,7 @@ export function Footer({
       </div>
 
       {/* Oversized Clipped Editorial Wordmark */}
-      <div className="select-none pointer-events-none pt-2 -mb-[0.16em] text-center overflow-hidden">
+      <div aria-hidden="true" className="select-none pointer-events-none pt-2 -mb-[0.16em] text-center overflow-hidden">
         <span className="font-serif font-medium text-[clamp(3.2rem,14vw,12rem)] leading-none tracking-[-0.04em] text-white/[0.07] whitespace-nowrap">
           {siteName}
         </span>

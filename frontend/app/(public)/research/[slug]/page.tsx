@@ -1,4 +1,5 @@
 import Link from "next/link";
+import "katex/dist/katex.min.css";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Code2, ExternalLink, FileText } from "lucide-react";
 import { serverFetchBackend } from "@/lib/api/bff";

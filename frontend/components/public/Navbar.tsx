@@ -1,12 +1,17 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { SplitPillButton } from "@/components/shared/SplitPillButton";
-import { GlobalSearchDialog } from "./GlobalSearchDialog";
+
+const GlobalSearchDialog = dynamic(
+  () => import("./GlobalSearchDialog").then((m) => m.GlobalSearchDialog),
+  { ssr: false }
+);
 
 interface NavbarProps {
   siteName: string;
@@ -39,6 +44,17 @@ export function Navbar({ siteName, logoUrl, activePageKeys }: NavbarProps) {
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const allowed = activePageKeys ? new Set(activePageKeys) : null;
   const navLinks = allowed ? NAV_ITEMS.filter((n) => allowed.has(n.key)) : NAV_ITEMS;
@@ -184,7 +200,9 @@ export function Navbar({ siteName, logoUrl, activePageKeys }: NavbarProps) {
         </div>
       </div>
     </header>
-    <GlobalSearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
+    {searchOpen && (
+      <GlobalSearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
+    )}
     </>
   );
 }
