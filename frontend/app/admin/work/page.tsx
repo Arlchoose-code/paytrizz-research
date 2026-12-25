@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Plus, Search, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api/client";
 import type { Contributor, MediaAsset, PaginatedData, WorkProject, WorkProjectImage } from "@/types";
@@ -16,6 +16,7 @@ import { RichTextEditor } from "@/components/shared/RichTextEditor";
 import { ContributorsPicker } from "@/components/shared/ContributorsPicker";
 import { InlineTaxonomyPicker } from "@/components/shared/InlineTaxonomyPicker";
 import { ImagePickerDialog } from "@/components/shared/ImagePickerDialog";
+import { GalleryPickerDialog } from "@/components/shared/GalleryPickerDialog";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { Pagination } from "@/components/shared/Pagination";
 import { useDraftAutosave, clearDraftAutosave, loadDraftAutosave } from "@/hooks/useDraftAutosave";
@@ -325,23 +326,34 @@ export default function AdminWorkPage() {
 
             <div className="space-y-3 rounded-xl border border-[#E5E2D9] bg-[#FAFAF7] p-4 min-w-0">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 min-w-0">
-                <Label>Project Gallery Images</Label>
-                <ImagePickerDialog
-                  label="Add Gallery Image"
+                <div className="space-y-0.5">
+                  <Label>Project Gallery Images ({gallery.length})</Label>
+                  <p className="text-[11px] text-[#5A6068]">
+                    Upload multiple photos at once or pick several from the Media Library.
+                  </p>
+                </div>
+                <GalleryPickerDialog
+                  label="Add / Upload Photos"
+                  endpoint="/api/admin/media"
                   module="work"
-                  mediaId={null}
-                  previewUrl={null}
-                  onChange={(m) => {
-                    if (m?.id) {
-                      setGallery((prev) => [...prev, { media_id: m.id, caption: "", sort_order: prev.length, media: m }]);
-                    }
-                  }}
+                  existingMediaIds={gallery.map((g) => g.media_id)}
+                  onAdd={(items) =>
+                    setGallery((prev) => [
+                      ...prev,
+                      ...items.map((m, i) => ({
+                        media_id: m.id,
+                        caption: "",
+                        sort_order: prev.length + i,
+                        media: m,
+                      })),
+                    ])
+                  }
                 />
               </div>
               {gallery.length > 0 && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                   {gallery.map((g, idx) => (
-                    <div key={`${g.media_id}-${idx}`} className="flex items-center gap-2 rounded-lg border border-[#E5E2D9] bg-white p-2">
+                    <div key={`${g.media_id}-${idx}`} className="flex items-center gap-2 rounded-lg border border-[#E5E2D9] bg-white p-2 min-w-0">
                       {g.media?.path_thumb || g.media?.path_original ? (
                         <img src={g.media.path_thumb || g.media.path_original} alt={g.caption || "Gallery"} className="h-12 w-16 rounded object-cover shrink-0" />
                       ) : (
@@ -355,11 +367,50 @@ export default function AdminWorkPage() {
                           c[idx] = { ...c[idx], caption: e.target.value };
                           setGallery(c);
                         }}
-                        className="h-8 text-xs"
+                        className="h-8 text-xs min-w-0 flex-1"
                       />
-                      <Button type="button" size="icon" variant="ghost" onClick={() => setGallery(gallery.filter((_, j) => j !== idx))}>
-                        <Trash2 className="h-3.5 w-3.5 text-red-600" />
-                      </Button>
+                      <div className="flex items-center gap-0.5 shrink-0">
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          className="h-7 w-7"
+                          disabled={idx === 0}
+                          title="Move up"
+                          onClick={() => {
+                            const c = [...gallery];
+                            [c[idx - 1], c[idx]] = [c[idx], c[idx - 1]];
+                            setGallery(c.map((item, j) => ({ ...item, sort_order: j })));
+                          }}
+                        >
+                          <ArrowUp className="h-3.5 w-3.5" />
+                        </Button>
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          className="h-7 w-7"
+                          disabled={idx === gallery.length - 1}
+                          title="Move down"
+                          onClick={() => {
+                            const c = [...gallery];
+                            [c[idx + 1], c[idx]] = [c[idx], c[idx + 1]];
+                            setGallery(c.map((item, j) => ({ ...item, sort_order: j })));
+                          }}
+                        >
+                          <ArrowDown className="h-3.5 w-3.5" />
+                        </Button>
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          className="h-7 w-7"
+                          title="Remove"
+                          onClick={() => setGallery(gallery.filter((_, j) => j !== idx).map((item, j) => ({ ...item, sort_order: j })))}
+                        >
+                          <Trash2 className="h-3.5 w-3.5 text-red-600" />
+                        </Button>
+                      </div>
                     </div>
                   ))}
                 </div>
