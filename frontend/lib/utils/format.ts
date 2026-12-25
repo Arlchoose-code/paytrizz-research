@@ -97,10 +97,32 @@ export function computeTotalExperienceLabel(
   experiences?: Array<{ start_date?: string | null; end_date?: string | null; is_current?: boolean }>
 ): string {
   if (!experiences || experiences.length === 0) return "";
-  const total = experiences.reduce(
-    (sum, exp) => sum + computeMonthsBetween(exp.start_date, exp.end_date, exp.is_current),
-    0
-  );
+  const now = new Date();
+  const intervals: Array<[number, number]> = [];
+  for (const exp of experiences) {
+    if (!exp.start_date) continue;
+    const start = new Date(exp.start_date);
+    if (Number.isNaN(start.getTime())) continue;
+    const end = exp.is_current || !exp.end_date ? now : new Date(exp.end_date);
+    if (Number.isNaN(end.getTime()) || end < start) continue;
+    intervals.push([
+      start.getFullYear() * 12 + start.getMonth(),
+      end.getFullYear() * 12 + end.getMonth(),
+    ]);
+  }
+  if (intervals.length === 0) return "";
+  intervals.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const merged: Array<[number, number]> = [intervals[0]];
+  for (let i = 1; i < intervals.length; i++) {
+    const last = merged[merged.length - 1];
+    const cur = intervals[i];
+    if (cur[0] <= last[1] + 1) {
+      if (cur[1] > last[1]) last[1] = cur[1];
+    } else {
+      merged.push(cur);
+    }
+  }
+  const total = merged.reduce((sum, [s, e]) => sum + (e - s + 1), 0);
   if (total <= 0) return "";
   const yrs = Math.floor(total / 12);
   if (yrs >= 1) return `${yrs}+ ${yrs === 1 ? "yr" : "yrs"} experience`;

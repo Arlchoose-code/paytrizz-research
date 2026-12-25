@@ -6,14 +6,10 @@ import { buildBreadcrumbJsonLd, buildPageMetadata, requireActivePage, resolveSit
 import { getPublicSettingsMap } from "@/lib/settings";
 import { safeHref, sanitizeRichHTML } from "@/lib/utils/sanitize";
 import { SocialIcon } from "@/components/shared/SocialIcon";
-import {
-  computeTotalExperienceLabel,
-  formatDate,
-  formatExperienceDuration,
-  initialsOf,
-} from "@/lib/utils/format";
+import { computeTotalExperienceLabel, initialsOf } from "@/lib/utils/format";
 import { PageViewTracker } from "@/components/public/PageViewTracker";
 import { JsonLd } from "@/components/shared/JsonLd";
+import { MemberExperienceSection } from "@/components/public/MemberExperienceSection";
 import { MemberCertificatesSection } from "@/components/public/MemberCertificatesSection";
 import type { MemberProfileBundle } from "@/types";
 
@@ -78,11 +74,11 @@ export default async function TeamMemberDetailPage({ params }: { params: Promise
       {/* Compact Identity Header + Full-Width About & Skills */}
       <div className="rounded-2xl border border-[#E5E2D9] bg-white p-6 sm:p-8 lg:p-10 space-y-7">
         <div className="flex flex-col sm:flex-row items-start gap-6">
-          <div className="h-32 w-32 sm:h-36 sm:w-36 shrink-0 rounded-2xl overflow-hidden bg-[#1D2023] flex items-center justify-center ring-1 ring-[#E5E2D9]">
+          <div className="h-36 w-36 sm:h-44 sm:w-44 md:h-[204px] md:w-[204px] shrink-0 rounded-2xl overflow-hidden bg-[#1D2023] flex items-center justify-center ring-1 ring-[#E5E2D9]">
             {img ? (
               <img src={img} alt={member.name} className="h-full w-full object-cover object-top" />
             ) : (
-              <span className="font-serif text-5xl text-[#FCCF00]">{initialsOf(member.name)}</span>
+              <span className="font-serif text-5xl md:text-6xl text-[#FCCF00]">{initialsOf(member.name)}</span>
             )}
           </div>
 
@@ -242,56 +238,34 @@ export default async function TeamMemberDetailPage({ params }: { params: Promise
       )}
 
       {/* Experience & Education */}
-      {(hasExp || hasEdu) && (
-      <div className={hasExp && hasEdu ? "grid grid-cols-1 md:grid-cols-2 gap-6" : "grid grid-cols-1 gap-6"}>
-        {hasExp && (
-          <div className="rounded-2xl border border-[#E5E2D9] bg-white p-6 space-y-4">
-            <span className="eyebrow-label">Experience</span>
-            <ul className="space-y-5">
-              {member.experiences!.map((exp, i) => {
-                const dur = formatExperienceDuration(exp.start_date, exp.end_date, exp.is_current);
-                return (
-                  <li key={exp.id || i} className="border-l-2 border-[#FCCF00] pl-4 space-y-1">
-                    <div className="font-medium text-[#1D2023]">{exp.position}</div>
-                    <div className="text-sm text-[#5A6068]">{exp.company}{exp.location ? ` · ${exp.location}` : ""}</div>
-                    <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#8E939A]">
-                      <span>
-                        {exp.start_date ? formatDate(exp.start_date, { year: "numeric", month: "short" }) : ""}
-                        {" - "}
-                        {exp.is_current ? "Present" : exp.end_date ? formatDate(exp.end_date, { year: "numeric", month: "short" }) : "Present"}
-                      </span>
-                      {dur && (
-                        <span className="rounded-full bg-[#F7F6F2] px-2 py-0.5 text-[#1D2023] text-[10px]">
-                          {dur}
-                        </span>
-                      )}
-                    </div>
-                    {exp.description && <p className="text-xs text-[#5A6068] pt-1 leading-relaxed">{exp.description}</p>}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        )}
+      {hasExp && <MemberExperienceSection experiences={member.experiences!} />}
 
-        {hasEdu && (
-          <div className="rounded-2xl border border-[#E5E2D9] bg-white p-6 space-y-4">
-            <span className="eyebrow-label">Education</span>
-            <ul className="space-y-4">
-              {member.educations!.map((ed, i) => (
-                <li key={ed.id || i} className="border-l-2 border-[#E5E2D9] pl-4 space-y-1">
-                  <div className="font-medium text-[#1D2023]">{ed.institution}</div>
-                  <div className="text-sm text-[#5A6068]">{[ed.degree, ed.field_of_study].filter(Boolean).join(" in ")}</div>
-                  <div className="font-mono text-[11px] text-[#8E939A]">
-                    {ed.start_year} - {ed.end_year || "Present"}
-                  </div>
-                  {ed.description && <p className="text-xs text-[#5A6068] pt-1">{ed.description}</p>}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
+      {hasEdu && (
+        <section className="rounded-2xl border border-[#E5E2D9] bg-white p-6 sm:p-8 space-y-5">
+          <span className="eyebrow-label">Education</span>
+          <ul
+            className={
+              member.educations!.length > 1
+                ? "grid grid-cols-1 md:grid-cols-2 gap-6"
+                : "space-y-4"
+            }
+          >
+            {member.educations!.map((ed, i) => (
+              <li key={ed.id || i} className="border-l-2 border-[#E5E2D9] pl-4 space-y-1">
+                <div className="font-medium text-[#1D2023]">{ed.institution}</div>
+                <div className="text-sm text-[#5A6068]">
+                  {[ed.degree, ed.field_of_study].filter(Boolean).join(" in ")}
+                </div>
+                <div className="font-mono text-[11px] text-[#8E939A]">
+                  {ed.start_year} - {ed.end_year || "Present"}
+                </div>
+                {ed.description && (
+                  <p className="text-xs text-[#5A6068] pt-1">{ed.description}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {member.certificates && member.certificates.length > 0 && (
