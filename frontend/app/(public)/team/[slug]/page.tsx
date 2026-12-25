@@ -130,7 +130,7 @@ export default async function TeamMemberDetailPage({ params }: { params: Promise
                     href={safeHref(member.cv_media.path_original)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#1D2023] px-3.5 py-1 text-xs font-semibold text-[#FCCF00] hover:bg-[#2A2E33] transition-colors"
+                    className="btn-sweep btn-sweep-yellow inline-flex items-center gap-1.5 rounded-full border border-[#1D2023] bg-[#1D2023] px-3.5 py-1 text-xs font-semibold text-[#FCCF00]"
                   >
                     <FileText className="h-3.5 w-3.5" /> Download CV (PDF)
                   </a>
@@ -146,7 +146,7 @@ export default async function TeamMemberDetailPage({ params }: { params: Promise
                     href={safeHref(lk.url)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border border-[#D4D0C5] bg-[#FAFAF7] px-3.5 py-1.5 text-xs font-medium text-[#1D2023] hover:border-[#FCCF00] hover:bg-[#FFF5C2] transition-colors"
+                    className="btn-sweep btn-sweep-yellow inline-flex items-center gap-2 rounded-full border border-[#D4D0C5] bg-[#FAFAF7] px-3.5 py-1.5 text-xs font-medium text-[#1D2023]"
                   >
                     <SocialIcon platform={lk.platform} className="h-3.5 w-3.5 shrink-0" />
                     <span>{lk.label || lk.platform}</span>

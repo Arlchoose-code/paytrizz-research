@@ -124,10 +124,10 @@ export function ListingFilterBar({
                     key={t.id}
                     type="button"
                     onClick={() => applyParams({ tag: active ? "" : t.slug })}
-                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-mono transition-colors cursor-pointer ${
+                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-mono transition-all cursor-pointer ${
                       active
-                        ? "border-[#1D2023] bg-[#1D2023] text-[#FCCF00]"
-                        : "border-[#D4D0C5] bg-white text-[#5A6068] hover:border-[#1D2023] hover:text-[#1D2023]"
+                        ? "border-[#1D2023] bg-[#1D2023] text-[#FCCF00] active:scale-[0.96] active:opacity-90"
+                        : "btn-sweep btn-sweep-yellow border-[#D4D0C5] bg-white text-[#5A6068]"
                     }`}
                   >
                     <span>{t.name}</span>
@@ -145,7 +145,7 @@ export function ListingFilterBar({
                   type="button"
                   aria-expanded={moreOpen}
                   onClick={() => setMoreOpen((v) => !v)}
-                  className="inline-flex items-center gap-1 rounded-full border border-dashed border-[#D4D0C5] bg-white px-2.5 py-1 text-[11px] font-mono text-[#1D2023] hover:border-[#1D2023] cursor-pointer"
+                  className="btn-sweep btn-sweep-yellow inline-flex items-center gap-1 rounded-full border border-dashed border-[#D4D0C5] bg-white px-2.5 py-1 text-[11px] font-mono text-[#1D2023] cursor-pointer"
                 >
                   More tags (+{remainingCount})
                   <ChevronDown className={`h-3 w-3 transition-transform ${moreOpen ? "rotate-180" : ""}`} />
@@ -169,7 +169,7 @@ export function ListingFilterBar({
                     type="button"
                     onClick={() => setMoreOpen(false)}
                     aria-label="Close tag filter"
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E5E2D9] text-[#5A6068] hover:border-[#1D2023] hover:text-[#1D2023] cursor-pointer"
+                    className="btn-sweep btn-sweep-yellow inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E5E2D9] bg-white text-[#5A6068] cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -188,10 +188,10 @@ export function ListingFilterBar({
                             applyParams({ tag: active ? "" : t.slug });
                             setMoreOpen(false);
                           }}
-                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-mono transition-colors cursor-pointer ${
+                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-mono transition-all cursor-pointer ${
                             active
-                              ? "border-[#1D2023] bg-[#1D2023] text-[#FCCF00]"
-                              : "border-[#D4D0C5] bg-[#FAFAF7] text-[#5A6068] hover:border-[#1D2023] hover:text-[#1D2023]"
+                              ? "border-[#1D2023] bg-[#1D2023] text-[#FCCF00] active:scale-[0.96] active:opacity-90"
+                              : "btn-sweep btn-sweep-yellow border-[#D4D0C5] bg-[#FAFAF7] text-[#5A6068]"
                           }`}
                         >
                           <span>{t.name}</span>

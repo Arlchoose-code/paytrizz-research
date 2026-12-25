@@ -126,28 +126,28 @@ export default async function ModelDetailPage({ params }: { params: Promise<{ sl
 
           <div className="flex flex-wrap gap-3 pt-4">
             {model.hf_url && (
-              <a href={safeHref(model.hf_url)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#FCCF00] px-5 py-2.5 text-sm font-semibold text-[#1D2023] transition-colors hover:bg-[#E5BC00]">
+              <a href={safeHref(model.hf_url)} target="_blank" rel="noopener noreferrer" className="btn-sweep btn-sweep-ink-yellow inline-flex items-center gap-2 rounded-full border border-[#FCCF00] bg-[#FCCF00] px-5 py-2.5 text-sm font-semibold text-[#1D2023]">
                 <SocialIcon platform="huggingface" className="h-4 w-4 shrink-0" />
                 <span>Hugging Face</span>
                 <ExternalLink className="h-3.5 w-3.5 opacity-70" />
               </a>
             )}
             {model.github_url && (
-              <a href={safeHref(model.github_url)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-2.5 text-sm text-white transition-colors hover:bg-white/10">
+              <a href={safeHref(model.github_url)} target="_blank" rel="noopener noreferrer" className="btn-sweep btn-sweep-yellow inline-flex items-center gap-2 rounded-full border border-white/25 bg-transparent px-5 py-2.5 text-sm text-white">
                 <SocialIcon platform="github" className="h-4 w-4 shrink-0" />
                 <span>GitHub</span>
                 <ExternalLink className="h-3.5 w-3.5 opacity-70" />
               </a>
             )}
             {model.demo_url && (
-              <a href={safeHref(model.demo_url)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-2.5 text-sm text-white transition-colors hover:bg-white/10">
+              <a href={safeHref(model.demo_url)} target="_blank" rel="noopener noreferrer" className="btn-sweep btn-sweep-yellow inline-flex items-center gap-2 rounded-full border border-white/25 bg-transparent px-5 py-2.5 text-sm text-white">
                 <Globe className="h-4 w-4 shrink-0" />
                 <span>Live Demo</span>
                 <ExternalLink className="h-3.5 w-3.5 opacity-70" />
               </a>
             )}
             {model.paper_url && (
-              <a href={safeHref(model.paper_url)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-2.5 text-sm text-white transition-colors hover:bg-white/10">
+              <a href={safeHref(model.paper_url)} target="_blank" rel="noopener noreferrer" className="btn-sweep btn-sweep-yellow inline-flex items-center gap-2 rounded-full border border-white/25 bg-transparent px-5 py-2.5 text-sm text-white">
                 <FileText className="h-4 w-4 shrink-0" />
                 <span>Paper PDF</span>
                 <ExternalLink className="h-3.5 w-3.5 opacity-70" />

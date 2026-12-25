@@ -95,7 +95,7 @@ export function Navbar({ siteName, logoUrl, activePageKeys }: NavbarProps) {
                   href={item.href}
                   className={cn(
                     "rounded-full px-3.5 py-2 text-sm transition-colors duration-200",
-                    isActive ? "bg-[#EFECE3] text-[#1D2023] font-medium" : "text-[#2A2E33] hover:bg-[#EFECE3]/70"
+                    isActive ? "bg-[#EFECE3] text-[#1D2023] font-medium" : "text-[#2A2E33] hover:bg-[#EFECE3]/70 active:bg-[#EFECE3]"
                   )}
                 >
                   {item.label}
@@ -109,7 +109,7 @@ export function Navbar({ siteName, logoUrl, activePageKeys }: NavbarProps) {
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Quick search"
-              className="inline-flex h-9 items-center gap-2 rounded-full border border-[#D4D0C5] bg-white/80 px-3 text-xs text-[#5A6068] hover:border-[#1D2023] hover:text-[#1D2023] transition-colors cursor-pointer"
+              className="btn-sweep btn-sweep-yellow inline-flex h-9 items-center gap-2 rounded-full border border-[#D4D0C5] bg-white/80 px-3 text-xs text-[#5A6068] cursor-pointer"
             >
               <Search className="h-3.5 w-3.5" />
               <span className="hidden lg:inline">Search</span>
@@ -125,13 +125,13 @@ export function Navbar({ siteName, logoUrl, activePageKeys }: NavbarProps) {
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Quick search"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D4D0C5] text-[#1D2023] hover:bg-[#EFECE3]"
+              className="btn-sweep btn-sweep-yellow inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D4D0C5] bg-white/80 text-[#1D2023] cursor-pointer"
             >
               <Search className="h-4 w-4" />
             </button>
             <button
               type="button"
-              className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D4D0C5] text-[#1D2023] transition-colors duration-200 hover:bg-[#EFECE3]"
+              className="btn-sweep btn-sweep-yellow relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D4D0C5] bg-white/80 text-[#1D2023] cursor-pointer"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen((prev) => !prev)}
@@ -178,7 +178,7 @@ export function Navbar({ siteName, logoUrl, activePageKeys }: NavbarProps) {
                         transitionDelay: mobileOpen ? `${Math.min(idx * 30, 180)}ms` : "0ms",
                       }}
                       className={cn(
-                        "rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200 ease-out",
+                        "rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200 ease-out active:bg-[#FFF5C2] active:text-[#1D2023]",
                         mobileOpen ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0",
                         isActive ? "bg-[#EFECE3] text-[#1D2023]" : "text-[#1D2023] hover:bg-[#EFECE3]"
                       )}

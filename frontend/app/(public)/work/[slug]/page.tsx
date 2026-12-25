@@ -95,14 +95,14 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ slu
         <p className="text-lg text-[#5A6068] max-w-3xl leading-relaxed">{item.excerpt}</p>
         <div className="flex flex-wrap gap-3 pt-2">
           {item.project_url && (
-            <a href={safeHref(item.project_url)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#1D2023] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#2A2E33] transition-colors">
-              <Globe className="h-4 w-4 shrink-0 text-[#FCCF00]" />
+            <a href={safeHref(item.project_url)} target="_blank" rel="noopener noreferrer" className="group btn-sweep btn-sweep-yellow inline-flex items-center gap-2 rounded-full border border-[#1D2023] bg-[#1D2023] px-5 py-2.5 text-sm font-medium text-white">
+              <Globe className="h-4 w-4 shrink-0 text-[#FCCF00] group-hover:text-[#1D2023] group-active:text-[#1D2023] transition-colors" />
               <span>Visit Live Project</span>
-              <ExternalLink className="h-3.5 w-3.5 text-[#FCCF00] opacity-80" />
+              <ExternalLink className="h-3.5 w-3.5 text-[#FCCF00] opacity-80 group-hover:text-[#1D2023] group-active:text-[#1D2023] transition-colors" />
             </a>
           )}
           {item.repo_url && (
-            <a href={safeHref(item.repo_url)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-[#D4D0C5] bg-white px-5 py-2.5 text-sm font-medium text-[#1D2023] hover:border-[#1D2023] transition-colors">
+            <a href={safeHref(item.repo_url)} target="_blank" rel="noopener noreferrer" className="btn-sweep btn-sweep-dark inline-flex items-center gap-2 rounded-full border border-[#D4D0C5] bg-white px-5 py-2.5 text-sm font-medium text-[#1D2023]">
               {repoLower.includes("github.com") ? (
                 <SocialIcon platform="github" className="h-4 w-4 shrink-0" />
               ) : repoLower.includes("huggingface.co") ? (

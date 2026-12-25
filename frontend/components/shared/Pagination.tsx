@@ -70,7 +70,7 @@ export function Pagination({
   const renderBtn = (page: number, label: React.ReactNode, disabled: boolean, active = false) => {
     const cls = active
       ? "bg-[#FCCF00] text-[#1D2023] border-[#FCCF00] font-semibold"
-      : "bg-white text-[#1D2023] border-[#D4D0C5] hover:border-[#1D2023]";
+      : "btn-sweep btn-sweep-yellow bg-white text-[#1D2023] border-[#D4D0C5]";
 
     if (basePath && !disabled) {
       const sp = new URLSearchParams();

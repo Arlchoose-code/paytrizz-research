@@ -123,7 +123,7 @@ export function Footer({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="h-11 rounded-full bg-[#FCCF00] px-5 text-sm font-semibold text-[#1D2023] hover:bg-[#E5BC00] transition-colors disabled:opacity-60 cursor-pointer shrink-0"
+                  className="btn-sweep btn-sweep-ink-yellow h-11 rounded-full border border-[#FCCF00] bg-[#FCCF00] px-5 text-sm font-semibold text-[#1D2023] disabled:opacity-60 cursor-pointer shrink-0"
                 >
                   {submitting ? "Joining..." : "Subscribe"}
                 </button>
@@ -143,27 +143,27 @@ export function Footer({
             <div className="space-y-3">
               <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/70">Research</div>
               <ul className="space-y-2 text-white/80">
-                {isOn("models") && <li><Link href="/models" className="hover:text-[#FCCF00] transition-colors">AI Models</Link></li>}
-                {isOn("research") && <li><Link href="/research" className="hover:text-[#FCCF00] transition-colors">Papers</Link></li>}
-                {isOn("newsroom") && <li><Link href="/newsroom" className="hover:text-[#FCCF00] transition-colors">Newsroom</Link></li>}
+                {isOn("models") && <li><Link href="/models" className="hover:text-[#FCCF00] active:text-[#FCCF00] transition-colors">AI Models</Link></li>}
+                {isOn("research") && <li><Link href="/research" className="hover:text-[#FCCF00] active:text-[#FCCF00] transition-colors">Papers</Link></li>}
+                {isOn("newsroom") && <li><Link href="/newsroom" className="hover:text-[#FCCF00] active:text-[#FCCF00] transition-colors">Newsroom</Link></li>}
               </ul>
             </div>
             <div className="space-y-3">
               <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/70">Applied</div>
               <ul className="space-y-2 text-white/80">
-                {isOn("work") && <li><Link href="/work" className="hover:text-[#FCCF00] transition-colors">Case Studies</Link></li>}
-                {isOn("team") && <li><Link href="/team" className="hover:text-[#FCCF00] transition-colors">Team</Link></li>}
-                {isOn("about") && <li><Link href="/about" className="hover:text-[#FCCF00] transition-colors">About Lab</Link></li>}
+                {isOn("work") && <li><Link href="/work" className="hover:text-[#FCCF00] active:text-[#FCCF00] transition-colors">Case Studies</Link></li>}
+                {isOn("team") && <li><Link href="/team" className="hover:text-[#FCCF00] active:text-[#FCCF00] transition-colors">Team</Link></li>}
+                {isOn("about") && <li><Link href="/about" className="hover:text-[#FCCF00] active:text-[#FCCF00] transition-colors">About Lab</Link></li>}
               </ul>
             </div>
             <div className="space-y-3">
               <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/70">Connect</div>
               <ul className="space-y-2 text-white/80">
-                {isOn("contact") && <li><Link href="/contact" className="hover:text-[#FCCF00] transition-colors">Contact</Link></li>}
+                {isOn("contact") && <li><Link href="/contact" className="hover:text-[#FCCF00] active:text-[#FCCF00] transition-colors">Contact</Link></li>}
                 <li>
                   <SafeEmailLink
                     email={contactEmail}
-                    className="hover:text-[#FCCF00] transition-colors break-all"
+                    className="hover:text-[#FCCF00] active:text-[#FCCF00] transition-colors break-all"
                   />
                 </li>
                 {contactPhone && <li className="text-white/75">{contactPhone}</li>}
@@ -179,7 +179,7 @@ export function Footer({
                       href={safeHref(s.url, "#")}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 hover:text-[#FCCF00] transition-colors"
+                      className="inline-flex items-center gap-2 hover:text-[#FCCF00] active:text-[#FCCF00] transition-colors"
                     >
                       <SocialIcon platform={s.platform} className="h-3.5 w-3.5 shrink-0 opacity-80" />
                       <span>{s.label}</span>
@@ -197,8 +197,8 @@ export function Footer({
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 py-6 text-xs text-white/70">
           <p>{copyright || `© ${new Date().getFullYear()} ${siteName}. ${tagline || "All rights reserved."}`}</p>
           <div className="flex items-center gap-5">
-            {isOn("privacy") && <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>}
-            {isOn("terms") && <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>}
+            {isOn("privacy") && <Link href="/privacy" className="hover:text-white active:text-[#FCCF00] transition-colors">Privacy Policy</Link>}
+            {isOn("terms") && <Link href="/terms" className="hover:text-white active:text-[#FCCF00] transition-colors">Terms of Service</Link>}
           </div>
         </div>
       </div>

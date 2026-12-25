@@ -112,9 +112,9 @@ export default async function HomePage() {
                 <SplitPillButton href={heroCtaUrl}>{heroCtaLabel}</SplitPillButton>
                 <Link
                   href="/work"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#D4D0C5] bg-white px-5 py-2.5 text-sm font-medium text-[#1D2023] transition-all duration-300 hover:border-[#1D2023] hover:bg-[#1D2023] hover:text-white active:scale-[0.98]"
+                  className="group btn-sweep btn-sweep-dark inline-flex items-center gap-1.5 rounded-full border border-[#D4D0C5] bg-white px-5 py-2.5 text-sm font-medium text-[#1D2023]"
                 >
-                  Selected Work <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                  Selected Work <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-active:translate-x-0.5" />
                 </Link>
               </div>
             </div>
@@ -123,7 +123,7 @@ export default async function HomePage() {
             <div className="lg:col-span-4">
               <Link
                 href={`/models/${flagship.slug}`}
-                className="editorial-card group block rounded-2xl bg-[#1D2023] text-white p-6 border border-[#2A2E33] shadow-xl hover:border-[#FCCF00]"
+                className="editorial-card group block rounded-2xl bg-[#1D2023] text-white p-6 border border-[#2A2E33] shadow-xl hover:border-[#FCCF00] active:border-[#FCCF00]"
               >
                 <div className="flex items-center justify-between mb-5">
                   <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#FCCF00]">
@@ -220,7 +220,7 @@ export default async function HomePage() {
                 Systems built in the field
               </h2>
             </div>
-            <Link href="/work" className="font-mono text-xs uppercase tracking-widest text-[#1D2023] underline decoration-[#FCCF00] decoration-2 underline-offset-4 hover:bg-[#FFF5C2] px-1 transition-colors">
+            <Link href="/work" className="font-mono text-xs uppercase tracking-widest text-[#1D2023] underline decoration-[#FCCF00] decoration-2 underline-offset-4 hover:bg-[#FFF5C2] active:bg-[#FFF5C2] px-1 transition-colors">
               View All Work ↗
             </Link>
           </div>
@@ -228,7 +228,7 @@ export default async function HomePage() {
           {featuredWork && (
             <Link
               href={`/work/${featuredWork.slug}`}
-              className="editorial-card group grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden border border-[#E5E2D9] bg-white hover:border-[#1D2023]"
+              className="editorial-card group grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden border border-[#E5E2D9] bg-white hover:border-[#1D2023] active:border-[#1D2023]"
             >
               <div className="lg:col-span-6 bg-[#1D2023] min-h-[260px] flex items-center justify-center overflow-hidden">
                 {featuredWork.cover_media?.path_medium || featuredWork.cover_media?.path_original ? (
@@ -284,7 +284,7 @@ export default async function HomePage() {
                   <Link
                     key={w.id}
                     href={`/work/${w.slug}`}
-                    className="editorial-card group rounded-2xl overflow-hidden border border-[#E5E2D9] bg-white flex flex-col hover:border-[#1D2023]"
+                    className="editorial-card group rounded-2xl overflow-hidden border border-[#E5E2D9] bg-white flex flex-col hover:border-[#1D2023] active:border-[#1D2023]"
                   >
                     <div className="aspect-[16/10] bg-[#1D2023] flex items-center justify-center overflow-hidden">
                       {wCover ? (
@@ -343,7 +343,7 @@ export default async function HomePage() {
                 <span className="eyebrow-label">Research &amp; Technical Reports</span>
                 <Link
                   href="/research"
-                  className="font-mono text-xs uppercase tracking-widest text-[#1D2023] underline decoration-[#FCCF00] decoration-2 underline-offset-4 hover:bg-[#FFF5C2] px-1 transition-colors"
+                  className="font-mono text-xs uppercase tracking-widest text-[#1D2023] underline decoration-[#FCCF00] decoration-2 underline-offset-4 hover:bg-[#FFF5C2] active:bg-[#FFF5C2] px-1 transition-colors"
                 >
                   All Research ↗
                 </Link>
@@ -353,7 +353,7 @@ export default async function HomePage() {
                   <Link
                     key={pub.id}
                     href={`/research/${pub.slug}`}
-                    className="editorial-card group rounded-2xl border border-[#E5E2D9] bg-white p-7 flex flex-col justify-between gap-5 hover:border-[#1D2023]"
+                    className="editorial-card group rounded-2xl border border-[#E5E2D9] bg-white p-7 flex flex-col justify-between gap-5 hover:border-[#1D2023] active:border-[#1D2023]"
                   >
                     <div className="space-y-3">
                       <span className="eyebrow-label">Research · {pub.reading_minutes} min read</span>
@@ -397,7 +397,7 @@ export default async function HomePage() {
                 <Link
                   key={m.id}
                   href={`/models/${m.slug}`}
-                  className="editorial-card group rounded-2xl border border-white/10 bg-white/[0.04] p-6 flex flex-col justify-between gap-6 hover:border-[#FCCF00]"
+                  className="editorial-card group rounded-2xl border border-white/10 bg-white/[0.04] p-6 flex flex-col justify-between gap-6 hover:border-[#FCCF00] active:border-[#FCCF00]"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between font-mono text-[11px] text-white/50">
@@ -428,7 +428,7 @@ export default async function HomePage() {
                   <span className="eyebrow-label mb-3 block">The Lab</span>
                   <h2 className="font-serif text-3xl sm:text-4xl text-[#1D2023]">Researchers & Engineers</h2>
                 </div>
-                <Link href="/team" className="font-mono text-xs uppercase tracking-widest text-[#1D2023] underline decoration-[#FCCF00] decoration-2 underline-offset-4 hover:bg-[#FFF5C2] px-1 transition-colors">
+                <Link href="/team" className="font-mono text-xs uppercase tracking-widest text-[#1D2023] underline decoration-[#FCCF00] decoration-2 underline-offset-4 hover:bg-[#FFF5C2] active:bg-[#FFF5C2] px-1 transition-colors">
                   Meet the Team ↗
                 </Link>
               </div>
@@ -439,7 +439,7 @@ export default async function HomePage() {
                     <Link
                       key={member.id}
                       href={`/team/${member.slug}`}
-                      className="editorial-card group rounded-2xl border border-[#E5E2D9] bg-white overflow-hidden hover:border-[#1D2023]"
+                      className="editorial-card group rounded-2xl border border-[#E5E2D9] bg-white overflow-hidden hover:border-[#1D2023] active:border-[#1D2023]"
                     >
                       <div className="aspect-square bg-[#1D2023] flex items-center justify-center overflow-hidden">
                         {img ? (
@@ -463,7 +463,7 @@ export default async function HomePage() {
             <div className={team.length > 0 ? "border-t border-[#E5E2D9] pt-14 space-y-6" : "space-y-6"}>
               <div className="flex items-end justify-between">
                 <span className="eyebrow-label">Newsroom</span>
-                <Link href="/newsroom" className="font-mono text-xs uppercase tracking-widest text-[#1D2023] underline decoration-[#FCCF00] decoration-2 underline-offset-4 hover:bg-[#FFF5C2] px-1 transition-colors">
+                <Link href="/newsroom" className="font-mono text-xs uppercase tracking-widest text-[#1D2023] underline decoration-[#FCCF00] decoration-2 underline-offset-4 hover:bg-[#FFF5C2] active:bg-[#FFF5C2] px-1 transition-colors">
                   All Dispatches ↗
                 </Link>
               </div>

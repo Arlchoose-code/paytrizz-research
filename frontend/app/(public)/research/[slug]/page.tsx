@@ -90,14 +90,14 @@ export default async function ResearchDetailPage({ params }: { params: Promise<{
         <p className="text-lg text-[#5A6068] leading-relaxed">{pub.excerpt}</p>
         <div className="flex flex-wrap gap-3">
           {pub.paper_url && (
-            <a href={safeHref(pub.paper_url)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#1D2023] px-5 py-2 text-sm text-white hover:bg-[#2A2E33]">
-              <FileText className="h-4 w-4 shrink-0 text-[#FCCF00]" />
+            <a href={safeHref(pub.paper_url)} target="_blank" rel="noopener noreferrer" className="group btn-sweep btn-sweep-yellow inline-flex items-center gap-2 rounded-full border border-[#1D2023] bg-[#1D2023] px-5 py-2 text-sm text-white">
+              <FileText className="h-4 w-4 shrink-0 text-[#FCCF00] group-hover:text-[#1D2023] group-active:text-[#1D2023] transition-colors" />
               <span>Paper PDF</span>
-              <ExternalLink className="h-3.5 w-3.5 text-[#FCCF00] opacity-80" />
+              <ExternalLink className="h-3.5 w-3.5 text-[#FCCF00] opacity-80 group-hover:text-[#1D2023] group-active:text-[#1D2023] transition-colors" />
             </a>
           )}
           {pub.code_url && (
-            <a href={safeHref(pub.code_url)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-[#D4D0C5] bg-white px-5 py-2 text-sm text-[#1D2023] hover:border-[#1D2023]">
+            <a href={safeHref(pub.code_url)} target="_blank" rel="noopener noreferrer" className="btn-sweep btn-sweep-dark inline-flex items-center gap-2 rounded-full border border-[#D4D0C5] bg-white px-5 py-2 text-sm text-[#1D2023]">
               {codeLower.includes("github.com") ? (
                 <SocialIcon platform="github" className="h-4 w-4 shrink-0" />
               ) : codeLower.includes("huggingface.co") ? (

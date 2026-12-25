@@ -130,6 +130,108 @@ body {
   box-shadow: 0 14px 32px rgba(29, 32, 35, 0.08);
 }
 
+.editorial-card:active {
+  transform: translateY(-2px) scale(0.992);
+  box-shadow: 0 12px 28px rgba(29, 32, 35, 0.08);
+}
+
+/* SplitPillButton sweeping yellow fill (desktop hover + mobile touch active/focus) */
+.split-pill-fill {
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.split-pill:hover,
+.split-pill:active,
+.split-pill:focus-visible {
+  box-shadow: 0 10px 24px rgba(252, 207, 0, 0.28);
+}
+.split-pill[data-variant="light"]:hover,
+.split-pill[data-variant="light"]:active,
+.split-pill[data-variant="light"]:focus-visible {
+  border-color: #1D2023;
+}
+.split-pill:hover .split-pill-fill,
+.split-pill:active .split-pill-fill,
+.split-pill:focus-visible .split-pill-fill {
+  transform: scaleX(1);
+}
+.split-pill[data-variant="dark"]:hover .split-pill-label,
+.split-pill[data-variant="dark"]:active .split-pill-label,
+.split-pill[data-variant="dark"]:focus-visible .split-pill-label {
+  color: #1D2023;
+}
+.split-pill:hover .split-pill-arrow-wrap,
+.split-pill:active .split-pill-arrow-wrap,
+.split-pill:focus-visible .split-pill-arrow-wrap {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+.split-pill:hover .split-pill-arrow,
+.split-pill:active .split-pill-arrow,
+.split-pill:focus-visible .split-pill-arrow {
+  transform: translate(2px, -2px);
+}
+
+/* Signature PayTrizz sliding color-sweep buttons (desktop hover + mobile active/focus) */
+.btn-sweep {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 280ms ease, border-color 280ms ease, transform 180ms ease, box-shadow 280ms ease;
+}
+.btn-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.btn-sweep:hover::before,
+.btn-sweep:active::before,
+.btn-sweep:focus-visible::before {
+  transform: scaleX(1);
+}
+.btn-sweep:active {
+  transform: scale(0.97);
+}
+.btn-sweep-dark::before {
+  background-color: #1D2023;
+}
+.btn-sweep-dark:hover,
+.btn-sweep-dark:active,
+.btn-sweep-dark:focus-visible {
+  color: #FFFFFF;
+  border-color: #1D2023;
+}
+.btn-sweep-yellow::before {
+  background-color: #FCCF00;
+}
+.btn-sweep-yellow:hover,
+.btn-sweep-yellow:active,
+.btn-sweep-yellow:focus-visible {
+  color: #1D2023;
+  border-color: #FCCF00;
+}
+.btn-sweep-ink-yellow::before {
+  background-color: #1D2023;
+}
+.btn-sweep-ink-yellow:hover,
+.btn-sweep-ink-yellow:active,
+.btn-sweep-ink-yellow:focus-visible {
+  color: #FCCF00;
+  border-color: #FCCF00;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-sweep::before,
+  .split-pill-fill {
+    transition: none;
+  }
+}
+
 /* Editorial Eyebrow with PayTrizz Yellow Square Marker */
 .eyebrow-label {
   display: inline-flex;
@@ -326,6 +428,13 @@ body {
 
 /* Accessible focus ring (layered so utility focus/outline classes take precedence) */
 @layer base {
+  a,
+  button,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;

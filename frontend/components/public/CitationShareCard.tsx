@@ -61,10 +61,10 @@ export function CitationShareCard({
               type="button"
               onClick={() => setTab(k)}
               className={cn(
-                "rounded-full px-3 py-1 font-mono text-[11px] uppercase tracking-wider transition-colors cursor-pointer",
+                "rounded-full px-3 py-1 font-mono text-[11px] uppercase tracking-wider transition-all active:scale-[0.97] cursor-pointer",
                 tab === k
                   ? "bg-[#1D2023] text-[#FCCF00] font-semibold"
-                  : "bg-[#F7F6F2] text-[#5A6068] hover:text-[#1D2023]"
+                  : "bg-[#F7F6F2] text-[#5A6068] hover:text-[#1D2023] active:text-[#1D2023]"
               )}
             >
               {k}
@@ -74,7 +74,7 @@ export function CitationShareCard({
         <button
           type="button"
           onClick={() => copyText(activeText, `${tab.toUpperCase()} citation copied`)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#D4D0C5] px-3 py-1 font-mono text-[11px] text-[#1D2023] hover:bg-[#FFF5C2] transition-colors cursor-pointer"
+          className="btn-sweep btn-sweep-yellow inline-flex items-center gap-1.5 rounded-full border border-[#D4D0C5] bg-white px-3 py-1 font-mono text-[11px] text-[#1D2023] cursor-pointer"
         >
           {copied ? <Check className="h-3 w-3 text-emerald-700" /> : <Copy className="h-3 w-3" />}
           {copied ? "Copied" : "Copy"}

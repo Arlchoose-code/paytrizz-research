@@ -30,7 +30,7 @@ export function ShareButtons({ title, url }: ShareButtonsProps) {
   const shareThreads = `https://www.threads.net/intent/post?text=${encodeURIComponent(`${title} ${url}`)}`;
 
   const pillClass =
-    "inline-flex items-center gap-1.5 rounded-full border border-[#D4D0C5] bg-[#FAFAF7] px-3 py-1 text-xs font-medium text-[#1D2023] hover:border-[#1D2023] hover:bg-[#FFFDF0] transition-colors cursor-pointer";
+    "btn-sweep btn-sweep-yellow inline-flex items-center gap-1.5 rounded-full border border-[#D4D0C5] bg-[#FAFAF7] px-3 py-1 text-xs font-medium text-[#1D2023] cursor-pointer";
 
   return (
     <div className="flex flex-wrap items-center gap-2">
