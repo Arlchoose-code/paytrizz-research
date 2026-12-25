@@ -14,6 +14,7 @@ import {
 } from "@/lib/utils/format";
 import { PageViewTracker } from "@/components/public/PageViewTracker";
 import { JsonLd } from "@/components/shared/JsonLd";
+import { MemberCertificatesSection } from "@/components/public/MemberCertificatesSection";
 import type { MemberProfileBundle } from "@/types";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -294,46 +295,7 @@ export default async function TeamMemberDetailPage({ params }: { params: Promise
       )}
 
       {member.certificates && member.certificates.length > 0 && (
-        <div className="rounded-2xl border border-[#E5E2D9] bg-white p-6 space-y-4">
-          <span className="eyebrow-label">Certificates</span>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {member.certificates.map((cert, i) => (
-              <div key={cert.id || i} className="rounded-xl border border-[#E5E2D9] p-4 flex items-center justify-between gap-3">
-                <div className="space-y-0.5 min-w-0">
-                  <div className="text-sm font-medium text-[#1D2023]">{cert.title}</div>
-                  <div className="text-xs text-[#5A6068]">
-                    {cert.issuer}
-                    {cert.issued_at ? ` · ${formatDate(cert.issued_at, { year: "numeric", month: "short" })}` : ""}
-                    {cert.expires_at ? ` (exp. ${formatDate(cert.expires_at, { year: "numeric", month: "short" })})` : ""}
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  {cert.media?.path_original && (
-                    <a
-                      href={safeHref(cert.media.path_original)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-full border border-[#D4D0C5] px-2.5 py-1 text-[11px] font-mono text-[#1D2023] hover:border-[#1D2023]"
-                      title="View certificate file"
-                    >
-                      <FileText className="h-3 w-3" /> File
-                    </a>
-                  )}
-                  {cert.credential_url && (
-                    <a
-                      href={safeHref(cert.credential_url)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-mono underline decoration-[#FCCF00] shrink-0"
-                    >
-                      Verify <ExternalLink className="h-3 w-3" />
-                    </a>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <MemberCertificatesSection certificates={member.certificates} />
       )}
     </div>
   );
