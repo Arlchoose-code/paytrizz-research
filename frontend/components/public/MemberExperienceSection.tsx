@@ -23,24 +23,16 @@ export function MemberExperienceSection({ experiences }: MemberExperienceSection
         </span>
       </div>
 
-      <ul
-        className={
-          experiences.length > 1
-            ? "grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6"
-            : "space-y-5"
-        }
-      >
+      <ul className="divide-y divide-[#EFECE3]">
         {visible.map((exp, i) => {
           const dur = formatExperienceDuration(exp.start_date, exp.end_date, exp.is_current);
           return (
-            <li key={exp.id || `${exp.company}-${i}`} className="border-l-2 border-[#FCCF00] pl-4 space-y-1">
-              <div className="font-medium text-[#1D2023]">{exp.position}</div>
-              <div className="text-sm text-[#5A6068]">
-                {exp.company}
-                {exp.location ? ` · ${exp.location}` : ""}
-              </div>
-              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#8E939A]">
-                <span>
+            <li
+              key={exp.id || `${exp.company}-${i}`}
+              className="py-5 first:pt-1 last:pb-1 grid grid-cols-1 md:grid-cols-12 gap-2.5 md:gap-6 items-start"
+            >
+              <div className="md:col-span-3 flex flex-wrap md:flex-col items-center md:items-start gap-2 md:gap-1.5 pt-0.5">
+                <span className="font-mono text-xs text-[#5A6068]">
                   {exp.start_date ? formatDate(exp.start_date, { year: "numeric", month: "short" }) : ""}
                   {" - "}
                   {exp.is_current
@@ -50,14 +42,23 @@ export function MemberExperienceSection({ experiences }: MemberExperienceSection
                       : "Present"}
                 </span>
                 {dur && (
-                  <span className="rounded-full bg-[#F7F6F2] px-2 py-0.5 text-[#1D2023] text-[10px]">
+                  <span className="rounded-full bg-[#F7F6F2] border border-[#E5E2D9] px-2.5 py-0.5 font-mono text-[10px] text-[#1D2023]">
                     {dur}
                   </span>
                 )}
               </div>
-              {exp.description && (
-                <p className="text-xs text-[#5A6068] pt-1 leading-relaxed">{exp.description}</p>
-              )}
+              <div className="md:col-span-9 border-l-2 border-[#FCCF00] pl-4 space-y-1">
+                <div className="font-medium text-[#1D2023]">{exp.position}</div>
+                <div className="text-sm text-[#5A6068]">
+                  {exp.company}
+                  {exp.location ? ` · ${exp.location}` : ""}
+                </div>
+                {exp.description && (
+                  <p className="text-sm text-[#42474F] pt-1 leading-relaxed max-w-2xl">
+                    {exp.description}
+                  </p>
+                )}
+              </div>
             </li>
           );
         })}

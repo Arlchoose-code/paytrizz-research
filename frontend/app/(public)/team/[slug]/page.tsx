@@ -243,25 +243,24 @@ export default async function TeamMemberDetailPage({ params }: { params: Promise
       {hasEdu && (
         <section className="rounded-2xl border border-[#E5E2D9] bg-white p-6 sm:p-8 space-y-5">
           <span className="eyebrow-label">Education</span>
-          <ul
-            className={
-              member.educations!.length > 1
-                ? "grid grid-cols-1 md:grid-cols-2 gap-6"
-                : "space-y-4"
-            }
-          >
+          <ul className="divide-y divide-[#EFECE3]">
             {member.educations!.map((ed, i) => (
-              <li key={ed.id || i} className="border-l-2 border-[#E5E2D9] pl-4 space-y-1">
-                <div className="font-medium text-[#1D2023]">{ed.institution}</div>
-                <div className="text-sm text-[#5A6068]">
-                  {[ed.degree, ed.field_of_study].filter(Boolean).join(" in ")}
-                </div>
-                <div className="font-mono text-[11px] text-[#8E939A]">
+              <li
+                key={ed.id || i}
+                className="py-4 first:pt-1 last:pb-1 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6 items-start"
+              >
+                <div className="md:col-span-3 pt-0.5 font-mono text-xs text-[#5A6068]">
                   {ed.start_year} - {ed.end_year || "Present"}
                 </div>
-                {ed.description && (
-                  <p className="text-xs text-[#5A6068] pt-1">{ed.description}</p>
-                )}
+                <div className="md:col-span-9 border-l-2 border-[#E5E2D9] pl-4 space-y-1">
+                  <div className="font-medium text-[#1D2023]">{ed.institution}</div>
+                  <div className="text-sm text-[#5A6068]">
+                    {[ed.degree, ed.field_of_study].filter(Boolean).join(" in ")}
+                  </div>
+                  {ed.description && (
+                    <p className="text-sm text-[#42474F] pt-1 max-w-2xl">{ed.description}</p>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
