@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { SplitPillButton } from "@/components/shared/SplitPillButton";
 
 export default function GlobalError({
   error,
@@ -24,13 +25,9 @@ export default function GlobalError({
         An unexpected error occurred while rendering this view. Please try again or return to the homepage.
       </p>
       <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={() => reset()}
-          className="px-5 py-2.5 rounded-full bg-[#1D2023] text-white text-sm font-medium hover:bg-[#2A2E33] transition-colors cursor-pointer"
-        >
+        <SplitPillButton type="button" onClick={() => reset()}>
           Try Again
-        </button>
+        </SplitPillButton>
         <Link
           href="/"
           className="px-5 py-2.5 rounded-full border border-[#D4D0C5] text-[#1D2023] text-sm font-medium hover:bg-white transition-colors"

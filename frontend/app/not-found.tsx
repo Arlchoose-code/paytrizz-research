@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SplitPillButton } from "@/components/shared/SplitPillButton";
 
 export default function NotFound() {
   return (
@@ -10,17 +10,7 @@ export default function NotFound() {
       <p className="text-[#5A6068] max-w-md mb-8">
         The research paper, model card, case study, or page you requested does not exist or has been unpublished.
       </p>
-      <Link
-        href="/"
-        className="inline-flex items-center rounded-full overflow-hidden border border-[#1D2023] group"
-      >
-        <span className="px-5 py-2.5 bg-[#1D2023] text-white text-sm font-medium">
-          Return to Lab
-        </span>
-        <span className="px-3.5 py-2.5 bg-[#FCCF00] text-[#1D2023] font-mono text-sm group-hover:bg-[#E5BC00] transition-colors">
-          ↗
-        </span>
-      </Link>
+      <SplitPillButton href="/">Return to Lab</SplitPillButton>
     </div>
   );
 }
