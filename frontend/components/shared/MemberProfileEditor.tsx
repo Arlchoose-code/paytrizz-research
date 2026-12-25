@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { Plus, Trash2, X } from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { Plus, Search, Trash2, X } from "lucide-react";
 import type {
   MediaAsset,
   MemberCertificate,
@@ -17,7 +17,11 @@ import { Label } from "@/components/ui/card";
 import { RichTextEditor } from "./RichTextEditor";
 import { ImagePickerDialog } from "./ImagePickerDialog";
 import { SocialIcon, SOCIAL_PLATFORMS } from "./SocialIcon";
+import { Pagination } from "./Pagination";
 import { formatExperienceDuration, toDateInputValue } from "@/lib/utils/format";
+
+const EXP_PER_PAGE = 5;
+const CERT_PER_PAGE = 5;
 
 export interface ProfileEditorState {
   name: string;
@@ -48,6 +52,64 @@ export function MemberProfileEditor({
 }: MemberProfileEditorProps) {
   const [tab, setTab] = useState<"about" | "experience" | "education" | "certificates" | "links">("about");
   const [skillInput, setSkillInput] = useState("");
+  const [expSearch, setExpSearch] = useState("");
+  const [expPage, setExpPage] = useState(1);
+  const [certSearch, setCertSearch] = useState("");
+  const [certIssuer, setCertIssuer] = useState("all");
+  const [certPage, setCertPage] = useState(1);
+
+  const filteredExperiences = useMemo(() => {
+    const q = expSearch.trim().toLowerCase();
+    return state.experiences
+      .map((item, origIdx) => ({ item, origIdx }))
+      .filter(({ item }) => {
+        if (!q) return true;
+        return (
+          (item.position || "").toLowerCase().includes(q) ||
+          (item.company || "").toLowerCase().includes(q) ||
+          (item.location || "").toLowerCase().includes(q) ||
+          (item.description || "").toLowerCase().includes(q)
+        );
+      });
+  }, [state.experiences, expSearch]);
+
+  const expLastPage = Math.max(1, Math.ceil(filteredExperiences.length / EXP_PER_PAGE));
+  const safeExpPage = Math.min(expPage, expLastPage);
+  const visibleExperiences = filteredExperiences.slice(
+    (safeExpPage - 1) * EXP_PER_PAGE,
+    safeExpPage * EXP_PER_PAGE
+  );
+
+  const certIssuers = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const c of state.certificates) {
+      const name = (c.issuer || "").trim();
+      if (!name) continue;
+      counts.set(name, (counts.get(name) || 0) + 1);
+    }
+    return Array.from(counts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, [state.certificates]);
+
+  const filteredCerts = useMemo(() => {
+    const q = certSearch.trim().toLowerCase();
+    return state.certificates
+      .map((item, origIdx) => ({ item, origIdx }))
+      .filter(({ item }) => {
+        if (certIssuer !== "all" && (item.issuer || "").trim() !== certIssuer) return false;
+        if (!q) return true;
+        return (
+          (item.title || "").toLowerCase().includes(q) ||
+          (item.issuer || "").toLowerCase().includes(q)
+        );
+      });
+  }, [state.certificates, certIssuer, certSearch]);
+
+  const certLastPage = Math.max(1, Math.ceil(filteredCerts.length / CERT_PER_PAGE));
+  const safeCertPage = Math.min(certPage, certLastPage);
+  const visibleCerts = filteredCerts.slice(
+    (safeCertPage - 1) * CERT_PER_PAGE,
+    safeCertPage * CERT_PER_PAGE
+  );
 
   const addSkill = () => {
     const clean = skillInput.trim();
@@ -248,13 +310,29 @@ export function MemberProfileEditor({
 
       {tab === "experience" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <p className="text-xs text-[#5A6068]">Duration is automatically calculated on your public profile.</p>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            {state.experiences.length > 0 ? (
+              <div className="relative w-full sm:w-72">
+                <Search className="h-3.5 w-3.5 text-[#8E939A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Input
+                  value={expSearch}
+                  onChange={(e) => {
+                    setExpSearch(e.target.value);
+                    setExpPage(1);
+                  }}
+                  placeholder="Search role, company, location..."
+                  className="h-9 pl-8 text-xs"
+                />
+              </div>
+            ) : (
+              <p className="text-xs text-[#5A6068]">Duration is automatically calculated on your public profile.</p>
+            )}
             <Button
               type="button"
               size="sm"
               variant="accent"
-              onClick={() =>
+              onClick={() => {
+                const nextLen = state.experiences.length + 1;
                 onChange({
                   ...state,
                   experiences: [
@@ -270,8 +348,10 @@ export function MemberProfileEditor({
                       sort_order: state.experiences.length,
                     },
                   ],
-                })
-              }
+                });
+                setExpSearch("");
+                setExpPage(Math.ceil(nextLen / EXP_PER_PAGE));
+              }}
             >
               <Plus className="h-3.5 w-3.5" /> Add Experience
             </Button>
@@ -280,11 +360,15 @@ export function MemberProfileEditor({
             <p className="text-sm text-[#5A6068] py-4 text-center border border-dashed border-[#D4D0C5] rounded-xl">
               No experience added yet.
             </p>
+          ) : visibleExperiences.length === 0 ? (
+            <p className="text-sm text-[#5A6068] py-6 text-center border border-dashed border-[#D4D0C5] rounded-xl">
+              No experience entries match your search.
+            </p>
           ) : (
-            state.experiences.map((exp, idx) => {
+            visibleExperiences.map(({ item: exp, origIdx: idx }) => {
               const dur = formatExperienceDuration(exp.start_date, exp.end_date, exp.is_current);
               return (
-                <div key={idx} className="rounded-xl border border-[#E5E2D9] bg-[#FAFAF7] p-4 space-y-3">
+                <div key={exp.id || `exp-${idx}`} className="rounded-xl border border-[#E5E2D9] bg-[#FAFAF7] p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-[11px] uppercase text-[#5A6068]">
                       Experience #{idx + 1}{dur ? ` · ${dur}` : ""}
@@ -342,6 +426,15 @@ export function MemberProfileEditor({
                 </div>
               );
             })
+          )}
+          {filteredExperiences.length > EXP_PER_PAGE && (
+            <Pagination
+              currentPage={safeExpPage}
+              lastPage={expLastPage}
+              total={filteredExperiences.length}
+              perPage={EXP_PER_PAGE}
+              onPageChange={setExpPage}
+            />
           )}
         </div>
       )}
@@ -405,20 +498,59 @@ export function MemberProfileEditor({
 
       {tab === "certificates" && (
         <div className="space-y-4">
-          <div className="flex justify-end">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            {state.certificates.length > 0 ? (
+              <div className="flex flex-col sm:flex-row gap-2 flex-1">
+                <div className="relative flex-1 sm:max-w-xs">
+                  <Search className="h-3.5 w-3.5 text-[#8E939A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input
+                    value={certSearch}
+                    onChange={(e) => {
+                      setCertSearch(e.target.value);
+                      setCertPage(1);
+                    }}
+                    placeholder="Search title or issuer..."
+                    className="h-9 pl-8 text-xs"
+                  />
+                </div>
+                {certIssuers.length > 1 && (
+                  <select
+                    value={certIssuer}
+                    onChange={(e) => {
+                      setCertIssuer(e.target.value);
+                      setCertPage(1);
+                    }}
+                    className="h-9 rounded-md border border-[#D4D0C5] bg-white px-2.5 text-xs text-[#1D2023]"
+                  >
+                    <option value="all">All Issuers ({state.certificates.length})</option>
+                    {certIssuers.map(([name, count]) => (
+                      <option key={name} value={name}>
+                        {name} ({count})
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            ) : (
+              <div />
+            )}
             <Button
               type="button"
               size="sm"
               variant="accent"
-              onClick={() =>
+              onClick={() => {
+                const nextLen = state.certificates.length + 1;
                 onChange({
                   ...state,
                   certificates: [
                     ...state.certificates,
                     { title: "", issuer: "", issued_at: "", credential_url: "", sort_order: state.certificates.length },
                   ],
-                })
-              }
+                });
+                setCertSearch("");
+                setCertIssuer("all");
+                setCertPage(Math.ceil(nextLen / CERT_PER_PAGE));
+              }}
             >
               <Plus className="h-3.5 w-3.5" /> Add Certificate
             </Button>
@@ -427,9 +559,13 @@ export function MemberProfileEditor({
             <p className="text-sm text-[#5A6068] py-4 text-center border border-dashed border-[#D4D0C5] rounded-xl">
               No certificates added yet.
             </p>
+          ) : visibleCerts.length === 0 ? (
+            <p className="text-sm text-[#5A6068] py-6 text-center border border-dashed border-[#D4D0C5] rounded-xl">
+              No certificates match your current filter.
+            </p>
           ) : (
-            state.certificates.map((cert, idx) => (
-              <div key={idx} className="rounded-xl border border-[#E5E2D9] bg-[#FAFAF7] p-4 space-y-3">
+            visibleCerts.map(({ item: cert, origIdx: idx }) => (
+              <div key={cert.id || `cert-${idx}`} className="rounded-xl border border-[#E5E2D9] bg-[#FAFAF7] p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[11px] uppercase text-[#5A6068]">Certificate #{idx + 1}</span>
                   <Button type="button" size="icon" variant="ghost" onClick={() => onChange({ ...state, certificates: state.certificates.filter((_, i) => i !== idx) })}>
@@ -461,6 +597,15 @@ export function MemberProfileEditor({
                 </div>
               </div>
             ))
+          )}
+          {filteredCerts.length > CERT_PER_PAGE && (
+            <Pagination
+              currentPage={safeCertPage}
+              lastPage={certLastPage}
+              total={filteredCerts.length}
+              perPage={CERT_PER_PAGE}
+              onPageChange={setCertPage}
+            />
           )}
         </div>
       )}

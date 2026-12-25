@@ -1,15 +1,18 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Eye } from "lucide-react";
+import { Eye, Search } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch, unwrapList } from "@/lib/api/client";
 import type { AIModel, ContentRevision, Publication, WorkProject } from "@/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Pagination } from "@/components/shared/Pagination";
 import { formatDateTime } from "@/lib/utils/format";
+
+const PER_PAGE = 10;
 
 type ViewTab = "all" | "drafts" | "revisions";
 
@@ -43,6 +46,9 @@ function ApprovalsInner() {
   const [status, setStatus] = useState(initialStatus);
   const [entityFilter, setEntityFilter] = useState("all");
   const [tab, setTab] = useState<ViewTab>("all");
+  const [search, setSearch] = useState("");
+  const [draftPage, setDraftPage] = useState(1);
+  const [revPage, setRevPage] = useState(1);
 
   const [drafts, setDrafts] = useState<PendingDraftItem[]>([]);
   const [revisions, setRevisions] = useState<ContentRevision[]>([]);
@@ -166,6 +172,38 @@ function ApprovalsInner() {
     }
   };
 
+  const filteredDrafts = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return drafts;
+    return drafts.filter(
+      (d) =>
+        (d.title || "").toLowerCase().includes(q) ||
+        (d.summary || "").toLowerCase().includes(q) ||
+        (d.kind || "").toLowerCase().includes(q) ||
+        (d.subType || "").toLowerCase().includes(q)
+    );
+  }, [drafts, search]);
+
+  const filteredRevisions = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return revisions;
+    return revisions.filter(
+      (r) =>
+        (r.summary_note || "").toLowerCase().includes(q) ||
+        (r.entity_type || "").toLowerCase().includes(q) ||
+        (r.submitter?.name || "").toLowerCase().includes(q) ||
+        (r.review_note || "").toLowerCase().includes(q)
+    );
+  }, [revisions, search]);
+
+  const draftLastPage = Math.max(1, Math.ceil(filteredDrafts.length / PER_PAGE));
+  const safeDraftPage = Math.min(draftPage, draftLastPage);
+  const visibleDrafts = filteredDrafts.slice((safeDraftPage - 1) * PER_PAGE, safeDraftPage * PER_PAGE);
+
+  const revLastPage = Math.max(1, Math.ceil(filteredRevisions.length / PER_PAGE));
+  const safeRevPage = Math.min(revPage, revLastPage);
+  const visibleRevisions = filteredRevisions.slice((safeRevPage - 1) * PER_PAGE, safeRevPage * PER_PAGE);
+
   const showDrafts = tab === "all" || tab === "drafts";
   const showRevisions = tab === "all" || tab === "revisions";
 
@@ -178,7 +216,16 @@ function ApprovalsInner() {
         </div>
         <div className="flex flex-wrap gap-1.5">
           {["pending", "approved", "rejected", "all"].map((st) => (
-            <Button key={st} size="sm" variant={status === st ? "default" : "outline"} onClick={() => setStatus(st)}>
+            <Button
+              key={st}
+              size="sm"
+              variant={status === st ? "default" : "outline"}
+              onClick={() => {
+                setStatus(st);
+                setDraftPage(1);
+                setRevPage(1);
+              }}
+            >
               {st}
             </Button>
           ))}
@@ -186,36 +233,77 @@ function ApprovalsInner() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-1.5">
-          <Button size="sm" variant={tab === "all" ? "accent" : "outline"} onClick={() => setTab("all")}>
-            All ({drafts.length + revisions.length})
+        <div className="flex flex-wrap gap-1.5">
+          <Button
+            size="sm"
+            variant={tab === "all" ? "accent" : "outline"}
+            onClick={() => {
+              setTab("all");
+              setDraftPage(1);
+              setRevPage(1);
+            }}
+          >
+            All ({filteredDrafts.length + filteredRevisions.length})
           </Button>
-          <Button size="sm" variant={tab === "drafts" ? "accent" : "outline"} onClick={() => setTab("drafts")}>
-            Pending New Drafts ({drafts.length})
+          <Button
+            size="sm"
+            variant={tab === "drafts" ? "accent" : "outline"}
+            onClick={() => {
+              setTab("drafts");
+              setDraftPage(1);
+            }}
+          >
+            Pending New Drafts ({filteredDrafts.length})
           </Button>
-          <Button size="sm" variant={tab === "revisions" ? "accent" : "outline"} onClick={() => setTab("revisions")}>
-            Content Revisions ({revisions.length})
+          <Button
+            size="sm"
+            variant={tab === "revisions" ? "accent" : "outline"}
+            onClick={() => {
+              setTab("revisions");
+              setRevPage(1);
+            }}
+          >
+            Content Revisions ({filteredRevisions.length})
           </Button>
         </div>
 
-        <select
-          value={entityFilter}
-          onChange={(e) => setEntityFilter(e.target.value)}
-          className="h-9 rounded-md border border-[#D4D0C5] bg-white px-3 text-xs"
-        >
-          <option value="all">All Types</option>
-          <option value="model">AI Models</option>
-          <option value="work">Applied Work</option>
-          <option value="publication">Publications</option>
-        </select>
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div className="relative flex-1 sm:w-64">
+            <Search className="h-3.5 w-3.5 text-[#8E939A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Input
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setDraftPage(1);
+                setRevPage(1);
+              }}
+              placeholder="Search title, summary, or member..."
+              className="h-9 pl-8 text-xs"
+            />
+          </div>
+          <select
+            value={entityFilter}
+            onChange={(e) => {
+              setEntityFilter(e.target.value);
+              setDraftPage(1);
+              setRevPage(1);
+            }}
+            className="h-9 rounded-md border border-[#D4D0C5] bg-white px-3 text-xs"
+          >
+            <option value="all">All Types</option>
+            <option value="model">AI Models</option>
+            <option value="work">Applied Work</option>
+            <option value="publication">Publications</option>
+          </select>
+        </div>
       </div>
 
-      {showDrafts && drafts.length > 0 && (
+      {showDrafts && filteredDrafts.length > 0 && (
         <div className="space-y-3">
           <h2 className="font-mono text-xs uppercase tracking-widest text-[#5A6068]">
-            Pending Member Submissions ({drafts.length})
+            Pending Member Submissions ({filteredDrafts.length})
           </h2>
-          {drafts.map((item) => {
+          {visibleDrafts.map((item) => {
             const key = `draft-${item.kind}-${item.id}`;
             return (
               <div key={key} className="rounded-xl border border-[#E5E2D9] bg-white p-5 space-y-3">
@@ -250,22 +338,31 @@ function ApprovalsInner() {
               </div>
             );
           })}
+          {filteredDrafts.length > PER_PAGE && (
+            <Pagination
+              currentPage={safeDraftPage}
+              lastPage={draftLastPage}
+              total={filteredDrafts.length}
+              perPage={PER_PAGE}
+              onPageChange={setDraftPage}
+            />
+          )}
         </div>
       )}
 
       {showRevisions && (
         <div className="space-y-3">
-          {revisions.length > 0 && (
+          {filteredRevisions.length > 0 && (
             <h2 className="font-mono text-xs uppercase tracking-widest text-[#5A6068]">
-              Proposed Revisions ({revisions.length})
+              Proposed Revisions ({filteredRevisions.length})
             </h2>
           )}
-          {revisions.length === 0 && (!showDrafts || drafts.length === 0) ? (
+          {filteredRevisions.length === 0 && (!showDrafts || filteredDrafts.length === 0) ? (
             <div className="rounded-xl border border-[#E5E2D9] bg-white p-10 text-center text-sm text-[#5A6068]">
               No {status} items found.
             </div>
           ) : (
-            revisions.map((r) => {
+            visibleRevisions.map((r) => {
               const key = `rev-${r.id}`;
               const proposedObj = parseJSONObj(r.payload_json);
               const liveObj = diffs[r.id];
@@ -353,6 +450,15 @@ function ApprovalsInner() {
                 </div>
               );
             })
+          )}
+          {filteredRevisions.length > PER_PAGE && (
+            <Pagination
+              currentPage={safeRevPage}
+              lastPage={revLastPage}
+              total={filteredRevisions.length}
+              perPage={PER_PAGE}
+              onPageChange={setRevPage}
+            />
           )}
         </div>
       )}

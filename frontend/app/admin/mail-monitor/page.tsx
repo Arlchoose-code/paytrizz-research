@@ -24,6 +24,7 @@ interface MonitoredMailbox {
 
 export default function AdminMailMonitorPage() {
   const [mailboxes, setMailboxes] = useState<MonitoredMailbox[]>([]);
+  const [boxSearch, setBoxSearch] = useState("");
   const [activeBox, setActiveBox] = useState<MonitoredMailbox | null>(null);
   const [messages, setMessages] = useState<MailMessage[]>([]);
   const [activeMsg, setActiveMsg] = useState<MailMessage | null>(null);
@@ -83,7 +84,28 @@ export default function AdminMailMonitorPage() {
           <div className="font-mono text-[10px] uppercase tracking-widest text-[#5A6068] px-2 pb-1">
             Member Mailboxes ({mailboxes.length})
           </div>
-          {mailboxes.map((b) => (
+          {mailboxes.length > 6 && (
+            <div className="relative px-1 pb-1.5">
+              <Search className="h-3.5 w-3.5 text-[#8A8F98] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Input
+                value={boxSearch}
+                onChange={(e) => setBoxSearch(e.target.value)}
+                placeholder="Filter mailboxes..."
+                className="h-8 pl-7 text-xs"
+              />
+            </div>
+          )}
+          {mailboxes
+            .filter((b) => {
+              const q = boxSearch.trim().toLowerCase();
+              if (!q) return true;
+              return (
+                (b.address || "").toLowerCase().includes(q) ||
+                (b.owner_name || "").toLowerCase().includes(q) ||
+                (b.owner_email || "").toLowerCase().includes(q)
+              );
+            })
+            .map((b) => (
             <button
               key={b.id}
               type="button"

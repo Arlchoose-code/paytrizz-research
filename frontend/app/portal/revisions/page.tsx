@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Search } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch, unwrapList } from "@/lib/api/client";
 import type { AIModel, ContentRevision, Publication, WorkProject } from "@/types";
@@ -10,6 +11,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/card";
 import { RichTextEditor } from "@/components/shared/RichTextEditor";
+import { Pagination } from "@/components/shared/Pagination";
+
+const HISTORY_PER_PAGE = 10;
 
 interface EditableEntity {
   id: number;
@@ -33,6 +37,29 @@ export default function PortalRevisionsPage() {
   const [solution, setSolution] = useState("");
   const [result, setResult] = useState("");
   const [history, setHistory] = useState<ContentRevision[]>([]);
+  const [historySearch, setHistorySearch] = useState("");
+  const [historyStatus, setHistoryStatus] = useState("all");
+  const [historyPage, setHistoryPage] = useState(1);
+
+  const filteredHistory = useMemo(() => {
+    const q = historySearch.trim().toLowerCase();
+    return history.filter((h) => {
+      if (historyStatus !== "all" && h.status !== historyStatus) return false;
+      if (!q) return true;
+      return (
+        (h.summary_note || "").toLowerCase().includes(q) ||
+        (h.entity_type || "").toLowerCase().includes(q) ||
+        (h.review_note || "").toLowerCase().includes(q)
+      );
+    });
+  }, [history, historySearch, historyStatus]);
+
+  const historyLastPage = Math.max(1, Math.ceil(filteredHistory.length / HISTORY_PER_PAGE));
+  const safeHistoryPage = Math.min(historyPage, historyLastPage);
+  const visibleHistory = filteredHistory.slice(
+    (safeHistoryPage - 1) * HISTORY_PER_PAGE,
+    safeHistoryPage * HISTORY_PER_PAGE
+  );
 
   const loadHistory = async () => {
     const res = await apiFetch("/api/portal/revisions?per_page=50");
@@ -217,13 +244,46 @@ export default function PortalRevisionsPage() {
       </form>
 
       <div className="rounded-xl border border-[#E5E2D9] bg-white divide-y divide-[#E5E2D9]">
-        <div className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider text-[#5A6068]">
-          My Submitted Revisions
+        <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="font-mono text-[11px] uppercase tracking-wider text-[#5A6068]">
+            My Submitted Revisions ({history.length})
+          </div>
+          {history.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative w-full sm:w-52">
+                <Search className="h-3.5 w-3.5 text-[#8E939A] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Input
+                  value={historySearch}
+                  onChange={(e) => {
+                    setHistorySearch(e.target.value);
+                    setHistoryPage(1);
+                  }}
+                  placeholder="Search revisions..."
+                  className="h-8 pl-8 text-xs"
+                />
+              </div>
+              <select
+                value={historyStatus}
+                onChange={(e) => {
+                  setHistoryStatus(e.target.value);
+                  setHistoryPage(1);
+                }}
+                className="h-8 rounded-md border border-[#D4D0C5] bg-white px-2 text-xs text-[#1D2023]"
+              >
+                <option value="all">All Status</option>
+                <option value="pending">pending</option>
+                <option value="approved">approved</option>
+                <option value="rejected">rejected</option>
+              </select>
+            </div>
+          )}
         </div>
         {history.length === 0 ? (
           <div className="p-6 text-center text-sm text-[#5A6068]">No revisions submitted yet.</div>
+        ) : visibleHistory.length === 0 ? (
+          <div className="p-6 text-center text-sm text-[#5A6068]">No revisions match your filter.</div>
         ) : (
-          history.map((h) => (
+          visibleHistory.map((h) => (
             <div key={h.id} className="p-4 flex items-center justify-between gap-3 text-sm">
               <div>
                 <div className="font-medium text-[#1D2023]">
@@ -236,6 +296,17 @@ export default function PortalRevisionsPage() {
               </Badge>
             </div>
           ))
+        )}
+        {filteredHistory.length > HISTORY_PER_PAGE && (
+          <div className="px-4 pb-4">
+            <Pagination
+              currentPage={safeHistoryPage}
+              lastPage={historyLastPage}
+              total={filteredHistory.length}
+              perPage={HISTORY_PER_PAGE}
+              onPageChange={setHistoryPage}
+            />
+          </div>
         )}
       </div>
     </div>

@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { Pencil, Plus, Trash2, AlertCircle } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Pencil, Plus, Search, Trash2, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch, unwrapList } from "@/lib/api/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -27,7 +27,10 @@ import { ImagePickerDialog } from "@/components/shared/ImagePickerDialog";
 import { InlineTaxonomyPicker } from "@/components/shared/InlineTaxonomyPicker";
 import { ContributorsPicker } from "@/components/shared/ContributorsPicker";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { Pagination } from "@/components/shared/Pagination";
 import { useDraftAutosave, clearDraftAutosave, loadDraftAutosave } from "@/hooks/useDraftAutosave";
+
+const CONTENT_PER_PAGE = 10;
 
 const KIND_LABELS: Record<"models" | "work" | "publications", string> = {
   publications: "Publication",
@@ -45,6 +48,9 @@ export default function PortalContentPage() {
   const { user } = useAuth();
   const [kind, setKind] = useState<"models" | "work" | "publications">("publications");
   const [pubFilter, setPubFilter] = useState<"all" | "research" | "newsroom">("all");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [page, setPage] = useState(1);
   const [items, setItems] = useState<Array<AIModel | WorkProject | Publication>>([]);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<AIModel | WorkProject | Publication | null>(null);
@@ -308,6 +314,23 @@ export default function PortalContentPage() {
     }
   };
 
+  const filteredItems = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return items.filter((item) => {
+      if (statusFilter !== "all" && item.status !== statusFilter) return false;
+      if (!q) return true;
+      const label = ("name" in item ? item.name : item.title) || "";
+      return label.toLowerCase().includes(q) || (item.slug || "").toLowerCase().includes(q);
+    });
+  }, [items, search, statusFilter]);
+
+  const lastPage = Math.max(1, Math.ceil(filteredItems.length / CONTENT_PER_PAGE));
+  const safePage = Math.min(page, lastPage);
+  const visibleItems = filteredItems.slice(
+    (safePage - 1) * CONTENT_PER_PAGE,
+    safePage * CONTENT_PER_PAGE
+  );
+
   const taxonomyScope =
     kind === "models" ? "model" : kind === "work" ? "work" : pubType;
 
@@ -324,29 +347,80 @@ export default function PortalContentPage() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-2">
-          {(["publications", "models", "work"] as const).map((k) => (
-            <Button key={k} size="sm" variant={kind === k ? "default" : "outline"} onClick={() => setKind(k)} className="capitalize">
-              {k}
-            </Button>
-          ))}
-        </div>
-        {kind === "publications" && (
-          <div className="flex gap-1.5">
-            {(["all", "research", "newsroom"] as const).map((pf) => (
-              <Button key={pf} size="sm" variant={pubFilter === pf ? "accent" : "ghost"} onClick={() => setPubFilter(pf)} className="capitalize">
-                {pf}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex gap-2">
+            {(["publications", "models", "work"] as const).map((k) => (
+              <Button
+                key={k}
+                size="sm"
+                variant={kind === k ? "default" : "outline"}
+                onClick={() => {
+                  setKind(k);
+                  setPage(1);
+                }}
+                className="capitalize"
+              >
+                {k}
               </Button>
             ))}
           </div>
-        )}
+          {kind === "publications" && (
+            <div className="flex gap-1.5">
+              {(["all", "research", "newsroom"] as const).map((pf) => (
+                <Button
+                  key={pf}
+                  size="sm"
+                  variant={pubFilter === pf ? "accent" : "ghost"}
+                  onClick={() => {
+                    setPubFilter(pf);
+                    setPage(1);
+                  }}
+                  className="capitalize"
+                >
+                  {pf}
+                </Button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div className="relative flex-1 sm:w-56">
+            <Search className="h-3.5 w-3.5 text-[#8E939A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Input
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search title or slug..."
+              className="h-9 pl-8 text-xs"
+            />
+          </div>
+          <select
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
+            className="h-9 rounded-md border border-[#D4D0C5] bg-white px-2.5 text-xs text-[#1D2023]"
+          >
+            <option value="all">All Status</option>
+            <option value="draft">draft</option>
+            <option value="pending">pending</option>
+            <option value="published">published</option>
+            <option value="rejected">rejected</option>
+          </select>
+        </div>
       </div>
 
       <div className="rounded-xl border border-[#E5E2D9] bg-white divide-y divide-[#E5E2D9]">
         {items.length === 0 ? (
           <div className="p-10 text-center text-sm text-[#5A6068]">No {kind} items yet.</div>
+        ) : visibleItems.length === 0 ? (
+          <div className="p-10 text-center text-sm text-[#5A6068]">No {kind} items match your filter.</div>
         ) : (
-          items.map((item) => {
+          visibleItems.map((item) => {
             const label = "name" in item ? item.name : item.title;
             const isCreator = !item.created_by || item.created_by === user?.id;
             const canEdit = isCreator && item.status !== "published";
@@ -397,6 +471,17 @@ export default function PortalContentPage() {
               </div>
             );
           })
+        )}
+        {filteredItems.length > CONTENT_PER_PAGE && (
+          <div className="px-4 pb-4">
+            <Pagination
+              currentPage={safePage}
+              lastPage={lastPage}
+              total={filteredItems.length}
+              perPage={CONTENT_PER_PAGE}
+              onPageChange={setPage}
+            />
+          </div>
         )}
       </div>
 

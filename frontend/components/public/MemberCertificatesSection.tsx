@@ -4,13 +4,14 @@ import React, { useEffect, useMemo, useState } from "react";
 import { ExternalLink, FileText, Search, X, ZoomIn } from "lucide-react";
 import { formatDate } from "@/lib/utils/format";
 import { safeHref } from "@/lib/utils/sanitize";
+import { Pagination } from "@/components/shared/Pagination";
 import type { MemberCertificate } from "@/types";
 
 interface MemberCertificatesSectionProps {
   certificates: MemberCertificate[];
 }
 
-const INITIAL_LIMIT = 6;
+const PER_PAGE = 6;
 
 function isImageMedia(cert: MemberCertificate): boolean {
   const mime = (cert.media?.mime || "").toLowerCase();
@@ -23,7 +24,7 @@ function isImageMedia(cert: MemberCertificate): boolean {
 export function MemberCertificatesSection({ certificates }: MemberCertificatesSectionProps) {
   const [search, setSearch] = useState("");
   const [issuer, setIssuer] = useState("all");
-  const [showAll, setShowAll] = useState(false);
+  const [page, setPage] = useState(1);
   const [activeCert, setActiveCert] = useState<MemberCertificate | null>(null);
 
   useEffect(() => {
@@ -56,17 +57,19 @@ export function MemberCertificatesSection({ certificates }: MemberCertificatesSe
     });
   }, [certificates, issuer, search]);
 
-  const visible = showAll ? filtered : filtered.slice(0, INITIAL_LIMIT);
-  const showControls = certificates.length > INITIAL_LIMIT;
+  const lastPage = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const safePage = Math.min(page, lastPage);
+  const visible = filtered.slice((safePage - 1) * PER_PAGE, safePage * PER_PAGE);
+  const showControls = certificates.length > PER_PAGE;
 
   const handleIssuerClick = (val: string) => {
     setIssuer(val);
-    setShowAll(false);
+    setPage(1);
   };
 
   const handleSearchChange = (val: string) => {
     setSearch(val);
-    setShowAll(false);
+    setPage(1);
   };
 
   const activeImageSrc = activeCert
@@ -220,16 +223,14 @@ export function MemberCertificatesSection({ certificates }: MemberCertificatesSe
         </div>
       )}
 
-      {filtered.length > INITIAL_LIMIT && (
-        <div className="flex justify-center pt-1">
-          <button
-            type="button"
-            onClick={() => setShowAll((prev) => !prev)}
-            className="inline-flex items-center gap-2 rounded-full border border-[#D4D0C5] bg-[#FAFAF7] px-5 py-2 text-xs font-mono font-medium text-[#1D2023] hover:border-[#1D2023] hover:bg-[#FFF5C2] transition-colors cursor-pointer"
-          >
-            {showAll ? "Show fewer" : `Show all ${filtered.length} certificates`}
-          </button>
-        </div>
+      {filtered.length > PER_PAGE && (
+        <Pagination
+          currentPage={safePage}
+          lastPage={lastPage}
+          total={filtered.length}
+          perPage={PER_PAGE}
+          onPageChange={setPage}
+        />
       )}
 
       {activeCert && activeImageSrc && (
