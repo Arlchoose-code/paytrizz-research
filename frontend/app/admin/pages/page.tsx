@@ -241,27 +241,69 @@ export default function AdminPagesSEOPage() {
                 />
               </div>
 
-              {Object.keys(sec.parsed).map((field) => {
-                const isRich = sec.type === "richtext" && field === "body";
-                if (isRich) {
+              {Object.keys(sec.parsed)
+                .filter((field) => !(sec.key === "manifesto" && (field === "image_url" || field === "image_caption")))
+                .map((field) => {
+                  const isRich = sec.type === "richtext" && field === "body";
+                  if (isRich) {
+                    return (
+                      <div key={field} className="space-y-1.5">
+                        <Label>{field}</Label>
+                        <RichTextEditor value={sec.parsed[field]} onChange={(html) => updateSecField(idx, field, html)} minHeight={200} />
+                      </div>
+                    );
+                  }
                   return (
                     <div key={field} className="space-y-1.5">
-                      <Label>{field}</Label>
-                      <RichTextEditor value={sec.parsed[field]} onChange={(html) => updateSecField(idx, field, html)} minHeight={200} />
+                      <Label>{field.replace(/_/g, " ")}</Label>
+                      {sec.parsed[field].length > 90 ? (
+                        <Textarea value={sec.parsed[field]} onChange={(e) => updateSecField(idx, field, e.target.value)} rows={3} />
+                      ) : (
+                        <Input value={sec.parsed[field]} onChange={(e) => updateSecField(idx, field, e.target.value)} />
+                      )}
                     </div>
                   );
-                }
-                return (
-                  <div key={field} className="space-y-1.5">
-                    <Label>{field.replace(/_/g, " ")}</Label>
-                    {sec.parsed[field].length > 90 ? (
-                      <Textarea value={sec.parsed[field]} onChange={(e) => updateSecField(idx, field, e.target.value)} rows={3} />
+                })}
+
+              {sec.key === "manifesto" && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-[#E5E2D9]">
+                  <div className="space-y-2">
+                    <Label>Thesis Editorial Visual (4:3)</Label>
+                    <ImagePickerDialog
+                      label="Thesis Editorial Visual (4:3)"
+                      endpoint="/api/admin/media"
+                      module="page"
+                      cropPreset="editorial"
+                      mediaId={null}
+                      previewUrl={sec.parsed.image_url || "/images/thesis-editorial.jpg"}
+                      onChange={(m) =>
+                        updateSecField(idx, "image_url", m ? m.path_medium || m.path_original || "" : "")
+                      }
+                    />
+                    {sec.parsed.image_url ? (
+                      <button
+                        type="button"
+                        onClick={() => updateSecField(idx, "image_url", "")}
+                        className="text-xs text-[#5A6068] underline underline-offset-2 hover:text-[#1D2023] cursor-pointer"
+                      >
+                        Reset to default editorial visual
+                      </button>
                     ) : (
-                      <Input value={sec.parsed[field]} onChange={(e) => updateSecField(idx, field, e.target.value)} />
+                      <p className="text-[11px] text-[#5A6068]">
+                        Using default built-in 4:3 editorial visual.
+                      </p>
                     )}
                   </div>
-                );
-              })}
+                  <div className="space-y-1.5">
+                    <Label>Image Caption</Label>
+                    <Input
+                      value={sec.parsed.image_caption || ""}
+                      placeholder="FIG 01 · RESEARCH TO PRODUCTION"
+                      onChange={(e) => updateSecField(idx, "image_caption", e.target.value)}
+                    />
+                  </div>
+                </div>
+              )}
             </div>
           ))}
 

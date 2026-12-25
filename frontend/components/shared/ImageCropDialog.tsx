@@ -12,7 +12,8 @@ export type CropPresetKey =
   | "logo"
   | "logo_dark"
   | "favicon"
-  | "certificate";
+  | "certificate"
+  | "editorial";
 
 export interface CropSpec {
   label: string;
@@ -91,6 +92,16 @@ export const CROP_PRESETS: Record<CropPresetKey, CropSpec> = {
     ratioLabel: "4:3",
     width: 1400,
     height: 1050,
+    aspect: 4 / 3,
+    allowFit: false,
+    preservePng: false,
+    darkChecker: false,
+  },
+  editorial: {
+    label: "Editorial Visual",
+    ratioLabel: "4:3",
+    width: 1200,
+    height: 900,
     aspect: 4 / 3,
     allowFit: false,
     preservePng: false,

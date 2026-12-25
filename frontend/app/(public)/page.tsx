@@ -160,9 +160,25 @@ export default async function HomePage() {
       {/* Manifesto Band */}
       {showManifesto && (
       <section className="border-y border-[#E5E2D9] bg-[#FAFAF7] py-16 sm:py-20 px-4 sm:px-6">
-        <div className="mx-auto max-w-6xl grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-          <div className="md:col-span-4">
+        <div className="mx-auto max-w-6xl grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <div className="md:col-span-4 space-y-5">
             <span className="eyebrow-label">{thesisEyebrow}</span>
+            <figure className="space-y-2.5">
+              <div className="overflow-hidden rounded-2xl border border-[#E5E2D9] bg-[#1D2023]">
+                <img
+                  src={manifesto?.image_url || "/images/thesis-editorial.jpg"}
+                  alt={manifesto?.image_caption || "PayTrizz Research editorial visual"}
+                  width={1200}
+                  height={900}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[4/3] w-full object-cover"
+                />
+              </div>
+              <figcaption className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#5A6068]">
+                {manifesto?.image_caption || "FIG 01 · RESEARCH TO PRODUCTION"}
+              </figcaption>
+            </figure>
           </div>
           <div className="md:col-span-8 space-y-5">
             <p className="font-serif text-2xl sm:text-3xl leading-snug text-[#1D2023]">
