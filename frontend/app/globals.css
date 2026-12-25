@@ -313,8 +313,10 @@ body {
   height: 0;
 }
 
-/* Accessible focus ring */
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+/* Accessible focus ring (layered so utility focus/outline classes take precedence) */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }

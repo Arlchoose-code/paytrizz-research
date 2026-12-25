@@ -110,7 +110,7 @@ export function GlobalSearchDialog({
         className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[#D4D0C5] bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 border-b border-[#E5E2D9] px-4 py-3">
+        <div className="flex items-center gap-3 border-b border-[#E5E2D9] px-4 py-3 transition-colors focus-within:border-[#FCCF00]">
           <Search className="h-4 w-4 text-[#8E939A] shrink-0" />
           <input
             ref={inputRef}
@@ -129,7 +129,7 @@ export function GlobalSearchDialog({
               }
             }}
             placeholder="Search models, work, research, newsroom, team..."
-            className="flex-1 bg-transparent text-sm text-[#1D2023] placeholder:text-[#8E939A] outline-none"
+            className="flex-1 bg-transparent text-sm text-[#1D2023] placeholder:text-[#8E939A] outline-none focus:outline-none focus-visible:outline-none"
           />
           <button
             type="button"

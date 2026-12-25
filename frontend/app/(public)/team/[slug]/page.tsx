@@ -42,6 +42,9 @@ export default async function TeamMemberDetailPage({ params }: { params: Promise
   const img = member.avatar_media?.path_medium || member.avatar_media?.path_original;
   const totalExpLabel = computeTotalExperienceLabel(member.experiences);
   const bioIsHTML = /<\/?[a-z][\s\S]*>/i.test(member.bio || "");
+  const hasStats = models.length > 0 || work.length > 0 || publications.length > 0;
+  const hasExp = Boolean(member.experiences && member.experiences.length > 0);
+  const hasEdu = Boolean(member.educations && member.educations.length > 0);
   const siteUrl = resolveSiteUrl(settings);
   const siteName = settings.site_name || "PayTrizz Research";
 
@@ -71,104 +74,121 @@ export default async function TeamMemberDetailPage({ params }: { params: Promise
         <ArrowLeft className="h-3.5 w-3.5" /> Team
       </Link>
 
-      {/* Balanced Above-the-Fold Profile Header */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start rounded-2xl border border-[#E5E2D9] bg-white p-6 sm:p-8">
-        <div className="md:col-span-4 space-y-4">
-          <div className="aspect-square max-w-[280px] mx-auto md:mx-0 rounded-2xl overflow-hidden bg-[#1D2023] flex items-center justify-center">
+      {/* Compact Identity Header + Full-Width About & Skills */}
+      <div className="rounded-2xl border border-[#E5E2D9] bg-white p-6 sm:p-8 lg:p-10 space-y-7">
+        <div className="flex flex-col sm:flex-row items-start gap-6">
+          <div className="h-32 w-32 sm:h-36 sm:w-36 shrink-0 rounded-2xl overflow-hidden bg-[#1D2023] flex items-center justify-center ring-1 ring-[#E5E2D9]">
             {img ? (
               <img src={img} alt={member.name} className="h-full w-full object-cover object-top" />
             ) : (
-              <span className="font-serif text-6xl text-[#FCCF00]">{initialsOf(member.name)}</span>
+              <span className="font-serif text-5xl text-[#FCCF00]">{initialsOf(member.name)}</span>
             )}
           </div>
 
-          <div className="max-w-[280px] mx-auto md:mx-0 rounded-xl border border-[#E5E2D9] bg-[#FAFAF7] p-4 space-y-3">
-            {member.location && (
-              <div className="flex items-center gap-2 text-xs text-[#2A2E33]">
-                <MapPin className="h-3.5 w-3.5 text-[#D4A700] shrink-0" />
-                <span className="truncate">{member.location}</span>
+          <div className="flex-1 min-w-0 w-full space-y-3">
+            <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+              <div className="space-y-1.5 min-w-0">
+                {member.focus_area && <span className="eyebrow-label block">{member.focus_area}</span>}
+                <h1 className="font-serif text-3xl sm:text-5xl text-[#1D2023] tracking-tight leading-[1.08]">
+                  {member.name}
+                </h1>
+                {member.role_title && (
+                  <p className="text-base sm:text-lg font-medium text-[#2A2E33]">{member.role_title}</p>
+                )}
               </div>
-            )}
-            {totalExpLabel && (
-              <div className="inline-flex items-center rounded-full bg-[#FFF5C2] border border-[#FCCF00] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider font-semibold text-[#1D2023]">
-                {totalExpLabel}
-              </div>
-            )}
-            {(models.length > 0 || work.length > 0 || publications.length > 0) && (
-              <div className="grid grid-cols-3 gap-2 border-t border-[#E5E2D9] pt-3 text-center">
-                <div>
-                  <div className="font-serif text-lg leading-none text-[#1D2023]">{models.length}</div>
-                  <div className="font-mono text-[9px] uppercase tracking-wider text-[#5A6068] mt-1">Models</div>
-                </div>
-                <div>
-                  <div className="font-serif text-lg leading-none text-[#1D2023]">{work.length}</div>
-                  <div className="font-mono text-[9px] uppercase tracking-wider text-[#5A6068] mt-1">Work</div>
-                </div>
-                <div>
-                  <div className="font-serif text-lg leading-none text-[#1D2023]">{publications.length}</div>
-                  <div className="font-mono text-[9px] uppercase tracking-wider text-[#5A6068] mt-1">Papers</div>
-                </div>
-              </div>
-            )}
-            {member.is_cv_public && member.cv_media?.path_original && (
-              <a
-                href={safeHref(member.cv_media.path_original)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1D2023] px-4 py-2 text-xs font-semibold text-[#FCCF00] hover:bg-[#2A2E33] transition-colors"
-              >
-                <FileText className="h-3.5 w-3.5" /> Download CV (PDF)
-              </a>
-            )}
-          </div>
-        </div>
-        <div className="md:col-span-8 space-y-4">
-          {member.focus_area && <span className="eyebrow-label block">{member.focus_area}</span>}
-          <h1 className="font-serif text-4xl sm:text-5xl text-[#1D2023] tracking-tight">{member.name}</h1>
-          <p className="text-lg font-medium text-[#2A2E33]">{member.role_title}</p>
 
-          {member.bio && (
-            bioIsHTML ? (
-              <div
-                className="editorial-prose text-sm sm:text-base pt-1"
-                dangerouslySetInnerHTML={{ __html: sanitizeRichHTML(member.bio) }}
-              />
-            ) : (
-              <p className="text-[#5A6068] leading-relaxed whitespace-pre-line">{member.bio}</p>
-            )
-          )}
+              {hasStats && (
+                <div className="inline-grid grid-cols-3 gap-4 rounded-xl border border-[#E5E2D9] bg-[#FAFAF7] px-4 py-2.5 text-center shrink-0 self-start">
+                  <div>
+                    <div className="font-serif text-lg leading-none text-[#1D2023]">{models.length}</div>
+                    <div className="font-mono text-[9px] uppercase tracking-wider text-[#5A6068] mt-1">Models</div>
+                  </div>
+                  <div>
+                    <div className="font-serif text-lg leading-none text-[#1D2023]">{work.length}</div>
+                    <div className="font-mono text-[9px] uppercase tracking-wider text-[#5A6068] mt-1">Work</div>
+                  </div>
+                  <div>
+                    <div className="font-serif text-lg leading-none text-[#1D2023]">{publications.length}</div>
+                    <div className="font-mono text-[9px] uppercase tracking-wider text-[#5A6068] mt-1">Papers</div>
+                  </div>
+                </div>
+              )}
+            </div>
 
-          {member.skills && member.skills.length > 0 && (
-            <div className="pt-2 space-y-2">
-              <div className="font-mono text-[10px] uppercase tracking-widest text-[#5A6068]">Skills & Expertise</div>
-              <div className="flex flex-wrap gap-2">
-                {member.skills.map((skill) => (
-                  <span key={skill} className="rounded-full border border-[#D4D0C5] bg-[#FAFAF7] px-3 py-1 font-mono text-xs text-[#1D2023]">
-                    {skill}
+            {(member.location || totalExpLabel || (member.is_cv_public && member.cv_media?.path_original)) && (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {member.location && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E2D9] bg-[#FAFAF7] px-3 py-1 text-xs text-[#2A2E33]">
+                    <MapPin className="h-3.5 w-3.5 text-[#D4A700] shrink-0" />
+                    <span>{member.location}</span>
                   </span>
+                )}
+                {totalExpLabel && (
+                  <span className="inline-flex items-center rounded-full bg-[#FFF5C2] border border-[#FCCF00] px-3 py-1 font-mono text-[10px] uppercase tracking-wider font-semibold text-[#1D2023]">
+                    {totalExpLabel}
+                  </span>
+                )}
+                {member.is_cv_public && member.cv_media?.path_original && (
+                  <a
+                    href={safeHref(member.cv_media.path_original)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#1D2023] px-3.5 py-1 text-xs font-semibold text-[#FCCF00] hover:bg-[#2A2E33] transition-colors"
+                  >
+                    <FileText className="h-3.5 w-3.5" /> Download CV (PDF)
+                  </a>
+                )}
+              </div>
+            )}
+
+            {member.links && member.links.length > 0 && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {member.links.map((lk) => (
+                  <a
+                    key={lk.id || lk.url}
+                    href={safeHref(lk.url)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-[#D4D0C5] bg-[#FAFAF7] px-3.5 py-1.5 text-xs font-medium text-[#1D2023] hover:border-[#FCCF00] hover:bg-[#FFF5C2] transition-colors"
+                  >
+                    <SocialIcon platform={lk.platform} className="h-3.5 w-3.5 shrink-0" />
+                    <span>{lk.label || lk.platform}</span>
+                    <ExternalLink className="h-3 w-3 opacity-60" />
+                  </a>
                 ))}
               </div>
-            </div>
-          )}
+            )}
+          </div>
+        </div>
 
-          {member.links && member.links.length > 0 && (
-            <div className="flex flex-wrap gap-2 pt-2">
-              {member.links.map((lk) => (
-                <a
-                  key={lk.id || lk.url}
-                  href={safeHref(lk.url)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#D4D0C5] bg-[#FAFAF7] px-3.5 py-1.5 text-xs font-medium text-[#1D2023] hover:border-[#FCCF00] hover:bg-[#FFF5C2] transition-colors"
-                >
-                  <SocialIcon platform={lk.platform} className="h-3.5 w-3.5 shrink-0" />
-                  <span>{lk.label || lk.platform}</span>
-                  <ExternalLink className="h-3 w-3 opacity-60" />
-                </a>
+        {member.bio && (
+          <div className="border-t border-[#E5E2D9] pt-7 space-y-3">
+            <span className="eyebrow-label block">About</span>
+            <div className="max-w-3xl">
+              {bioIsHTML ? (
+                <div
+                  className="editorial-prose text-sm sm:text-base"
+                  dangerouslySetInnerHTML={{ __html: sanitizeRichHTML(member.bio) }}
+                />
+              ) : (
+                <p className="text-sm sm:text-base text-[#2A2E33] leading-relaxed whitespace-pre-line">{member.bio}</p>
+              )}
+            </div>
+          </div>
+        )}
+
+        {member.skills && member.skills.length > 0 && (
+          <div className="border-t border-[#E5E2D9] pt-7 space-y-3">
+            <span className="eyebrow-label block">Skills &amp; Expertise</span>
+            <div className="flex flex-wrap gap-2">
+              {member.skills.map((skill) => (
+                <span key={skill} className="rounded-full border border-[#D4D0C5] bg-[#FAFAF7] px-3 py-1 font-mono text-xs text-[#1D2023]">
+                  {skill}
+                </span>
               ))}
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Auto-Linked Contributions */}
@@ -221,12 +241,13 @@ export default async function TeamMemberDetailPage({ params }: { params: Promise
       )}
 
       {/* Experience & Education */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {member.experiences && member.experiences.length > 0 && (
+      {(hasExp || hasEdu) && (
+      <div className={hasExp && hasEdu ? "grid grid-cols-1 md:grid-cols-2 gap-6" : "grid grid-cols-1 gap-6"}>
+        {hasExp && (
           <div className="rounded-2xl border border-[#E5E2D9] bg-white p-6 space-y-4">
             <span className="eyebrow-label">Experience</span>
             <ul className="space-y-5">
-              {member.experiences.map((exp, i) => {
+              {member.experiences!.map((exp, i) => {
                 const dur = formatExperienceDuration(exp.start_date, exp.end_date, exp.is_current);
                 return (
                   <li key={exp.id || i} className="border-l-2 border-[#FCCF00] pl-4 space-y-1">
@@ -252,11 +273,11 @@ export default async function TeamMemberDetailPage({ params }: { params: Promise
           </div>
         )}
 
-        {member.educations && member.educations.length > 0 && (
+        {hasEdu && (
           <div className="rounded-2xl border border-[#E5E2D9] bg-white p-6 space-y-4">
             <span className="eyebrow-label">Education</span>
             <ul className="space-y-4">
-              {member.educations.map((ed, i) => (
+              {member.educations!.map((ed, i) => (
                 <li key={ed.id || i} className="border-l-2 border-[#E5E2D9] pl-4 space-y-1">
                   <div className="font-medium text-[#1D2023]">{ed.institution}</div>
                   <div className="text-sm text-[#5A6068]">{[ed.degree, ed.field_of_study].filter(Boolean).join(" in ")}</div>
@@ -270,6 +291,7 @@ export default async function TeamMemberDetailPage({ params }: { params: Promise
           </div>
         )}
       </div>
+      )}
 
       {member.certificates && member.certificates.length > 0 && (
         <div className="rounded-2xl border border-[#E5E2D9] bg-white p-6 space-y-4">
