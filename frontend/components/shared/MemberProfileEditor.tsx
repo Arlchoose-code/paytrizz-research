@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { Plus, Search, Trash2, X } from "lucide-react";
 import type {
   MediaAsset,
@@ -50,6 +50,8 @@ export function MemberProfileEditor({
   onChange,
   mediaEndpoint,
 }: MemberProfileEditorProps) {
+  const expTopRef = useRef<HTMLDivElement | null>(null);
+  const certTopRef = useRef<HTMLDivElement | null>(null);
   const [tab, setTab] = useState<"about" | "experience" | "education" | "certificates" | "links">("about");
   const [skillInput, setSkillInput] = useState("");
   const [expSearch, setExpSearch] = useState("");
@@ -309,7 +311,7 @@ export function MemberProfileEditor({
       )}
 
       {tab === "experience" && (
-        <div className="space-y-4">
+        <div ref={expTopRef} className="scroll-mt-24 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             {state.experiences.length > 0 ? (
               <div className="relative w-full sm:w-72">
@@ -434,6 +436,7 @@ export function MemberProfileEditor({
               total={filteredExperiences.length}
               perPage={EXP_PER_PAGE}
               onPageChange={setExpPage}
+              scrollTargetRef={expTopRef}
             />
           )}
         </div>
@@ -497,7 +500,7 @@ export function MemberProfileEditor({
       )}
 
       {tab === "certificates" && (
-        <div className="space-y-4">
+        <div ref={certTopRef} className="scroll-mt-24 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             {state.certificates.length > 0 ? (
               <div className="flex flex-col sm:flex-row gap-2 flex-1">
@@ -605,6 +608,7 @@ export function MemberProfileEditor({
               total={filteredCerts.length}
               perPage={CERT_PER_PAGE}
               onPageChange={setCertPage}
+              scrollTargetRef={certTopRef}
             />
           )}
         </div>

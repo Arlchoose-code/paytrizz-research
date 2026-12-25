@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ExternalLink, FileText, Search, X, ZoomIn } from "lucide-react";
 import { formatDate } from "@/lib/utils/format";
 import { safeHref } from "@/lib/utils/sanitize";
@@ -22,6 +22,7 @@ function isImageMedia(cert: MemberCertificate): boolean {
 }
 
 export function MemberCertificatesSection({ certificates }: MemberCertificatesSectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const [search, setSearch] = useState("");
   const [issuer, setIssuer] = useState("all");
   const [page, setPage] = useState(1);
@@ -77,7 +78,10 @@ export function MemberCertificatesSection({ certificates }: MemberCertificatesSe
     : "";
 
   return (
-    <section className="rounded-2xl border border-[#E5E2D9] bg-white p-6 sm:p-8 space-y-5">
+    <section
+      ref={sectionRef}
+      className="scroll-mt-24 rounded-2xl border border-[#E5E2D9] bg-white p-6 sm:p-8 space-y-5"
+    >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="eyebrow-label">Certificates</span>
@@ -230,6 +234,7 @@ export function MemberCertificatesSection({ certificates }: MemberCertificatesSe
           total={filtered.length}
           perPage={PER_PAGE}
           onPageChange={setPage}
+          scrollTargetRef={sectionRef}
         />
       )}
 

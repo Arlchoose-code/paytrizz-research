@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,8 @@ interface PaginationProps {
   onPageChange?: (page: number) => void;
   basePath?: string;
   queryParams?: Record<string, string | undefined>;
+  scrollTargetRef?: React.RefObject<HTMLElement | null>;
+  scrollToTop?: boolean;
 }
 
 export function Pagination({
@@ -22,7 +25,11 @@ export function Pagination({
   onPageChange,
   basePath,
   queryParams,
+  scrollTargetRef,
+  scrollToTop = true,
 }: PaginationProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
   if (total === 0) return null;
   const safeLast = Math.max(1, lastPage);
   const start = perPage ? (currentPage - 1) * perPage + 1 : 1;
@@ -32,6 +39,33 @@ export function Pagination({
   for (let i = Math.max(1, currentPage - 2); i <= Math.min(safeLast, currentPage + 2); i++) {
     pages.push(i);
   }
+
+  const handlePageChange = (page: number) => {
+    onPageChange?.(page);
+    if (!scrollToTop || typeof window === "undefined") return;
+    const behavior: ScrollBehavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "auto"
+      : "smooth";
+    window.requestAnimationFrame(() => {
+      if (scrollTargetRef?.current) {
+        scrollTargetRef.current.scrollIntoView({ behavior, block: "start" });
+        return;
+      }
+      let parent = containerRef.current?.parentElement || null;
+      while (parent && parent !== document.body && parent !== document.documentElement) {
+        const style = window.getComputedStyle(parent);
+        if (
+          /(auto|scroll)/.test(style.overflowY) &&
+          parent.scrollHeight > parent.clientHeight
+        ) {
+          parent.scrollTo({ top: 0, behavior });
+          return;
+        }
+        parent = parent.parentElement;
+      }
+      window.scrollTo({ top: 0, behavior });
+    });
+  };
 
   const renderBtn = (page: number, label: React.ReactNode, disabled: boolean, active = false) => {
     const cls = active
@@ -64,7 +98,7 @@ export function Pagination({
         variant="outline"
         size="sm"
         disabled={disabled}
-        onClick={() => onPageChange?.(page)}
+        onClick={() => handlePageChange(page)}
         className={`h-8 min-w-8 px-2.5 text-xs ${cls}`}
       >
         {label}
@@ -73,7 +107,10 @@ export function Pagination({
   };
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[#E5E2D9] text-xs text-[#5A6068]">
+    <div
+      ref={containerRef}
+      className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[#E5E2D9] text-xs text-[#5A6068]"
+    >
       <div className="font-mono">
         {perPage ? `Showing ${start}-${end} of ${total}` : `${total} total`}
       </div>
