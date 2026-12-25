@@ -31,7 +31,6 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   experimental: {
-    inlineCss: true,
     optimizePackageImports: ["lucide-react"],
   },
   turbopack: {
