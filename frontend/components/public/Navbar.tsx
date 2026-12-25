@@ -45,6 +45,7 @@ export function Navbar({ siteName, logoUrl, activePageKeys }: NavbarProps) {
   const showContact = !allowed || allowed.has("contact");
 
   return (
+    <>
     <header className="fixed top-0 inset-x-0 z-40 px-3 sm:px-6 pt-3 sm:pt-4 pointer-events-none">
       <div
         className={cn(
@@ -182,7 +183,8 @@ export function Navbar({ siteName, logoUrl, activePageKeys }: NavbarProps) {
           </div>
         </div>
       </div>
-      <GlobalSearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
     </header>
+    <GlobalSearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
+    </>
   );
 }

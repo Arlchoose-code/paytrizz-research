@@ -100,7 +100,7 @@ export function GlobalSearchDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-[#141619]/60 backdrop-blur-xs px-4 pt-[12vh]"
+      className="fixed inset-0 z-50 pointer-events-auto flex items-start justify-center bg-[#141619]/60 backdrop-blur-xs px-4 pt-[12vh]"
       role="dialog"
       aria-modal="true"
       aria-label="Quick search"

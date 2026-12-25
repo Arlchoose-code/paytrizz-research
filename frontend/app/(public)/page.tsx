@@ -89,7 +89,7 @@ export default async function HomePage() {
         <div className="absolute inset-0 pointer-events-none opacity-45 [background-image:radial-gradient(#D4D0C5_1px,transparent_1px)] [background-size:28px_28px]" />
         <div className="relative mx-auto max-w-6xl">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-end">
-            <div className="lg:col-span-8 space-y-6">
+            <div className={flagship ? "lg:col-span-8 space-y-6" : "lg:col-span-10 space-y-6"}>
               <span className="eyebrow-label">{heroEyebrow}</span>
               {heroHeadline ? (
                 <h1 className="font-serif font-normal text-[clamp(2.8rem,6.5vw,5.4rem)] leading-[1.03] tracking-[-0.03em] text-[#1D2023]">
@@ -118,9 +118,10 @@ export default async function HomePage() {
               </div>
             </div>
 
+            {flagship && (
             <div className="lg:col-span-4">
               <Link
-                href={flagship ? `/models/${flagship.slug}` : "/models"}
+                href={`/models/${flagship.slug}`}
                 className="editorial-card group block rounded-2xl bg-[#1D2023] text-white p-6 border border-[#2A2E33] shadow-xl hover:border-[#FCCF00]"
               >
                 <div className="flex items-center justify-between mb-5">
@@ -128,25 +129,29 @@ export default async function HomePage() {
                     <span className="inline-block h-1.5 w-1.5 bg-[#FCCF00]" />
                     Latest Release
                   </span>
-                  <span className="font-mono text-xs text-white/50">
-                    {flagship?.version || "v1.0"}
-                  </span>
+                  {flagship.version && (
+                    <span className="font-mono text-xs text-white/50">
+                      {flagship.version}
+                    </span>
+                  )}
                 </div>
                 <div className="font-serif text-3xl text-white mb-2">
-                  {flagship?.name || "Noe-1"}
+                  {flagship.name}
                 </div>
-                <p className="text-sm text-white/70 line-clamp-3 mb-5">
-                  {flagship?.summary ||
-                    "Compact reasoning language model trained for high-accuracy Indonesian & English workflows."}
-                </p>
+                {flagship.summary && (
+                  <p className="text-sm text-white/70 line-clamp-3 mb-5">
+                    {flagship.summary}
+                  </p>
+                )}
                 <div className="flex items-center justify-between border-t border-white/10 pt-4 font-mono text-xs text-white/60">
-                  <span>{flagship?.params_label || "Open Weights"}</span>
+                  <span>{flagship.params_label || flagship.license || "Model Release"}</span>
                   <span className="text-[#FCCF00] inline-flex items-center gap-1 transition-transform duration-300 group-hover:translate-x-1">
                     Model card ↗
                   </span>
                 </div>
               </Link>
             </div>
+            )}
           </div>
         </div>
       </section>
@@ -188,6 +193,7 @@ export default async function HomePage() {
       )}
 
       {/* Featured Case Study + Research Split */}
+      {(featuredWork || research.length > 0) && (
       <section className="py-16 sm:py-24 px-4 sm:px-6">
         <div className="mx-auto max-w-6xl space-y-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -276,6 +282,7 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Dark Showcase Strip for Models */}
       {models.length > 0 && (
@@ -362,7 +369,7 @@ export default async function HomePage() {
           )}
 
           {news.length > 0 && (
-            <div className="border-t border-[#E5E2D9] pt-14 space-y-6">
+            <div className={team.length > 0 ? "border-t border-[#E5E2D9] pt-14 space-y-6" : "space-y-6"}>
               <div className="flex items-end justify-between">
                 <span className="eyebrow-label">Newsroom</span>
                 <Link href="/newsroom" className="font-mono text-xs uppercase tracking-widest text-[#1D2023] underline decoration-[#FCCF00] decoration-2 underline-offset-4 hover:bg-[#FFF5C2] px-1 transition-colors">
