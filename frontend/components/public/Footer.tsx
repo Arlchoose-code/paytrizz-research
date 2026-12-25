@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import type { SocialLink } from "@/types";
 import { apiFetch } from "@/lib/api/client";
 import { safeHref } from "@/lib/utils/sanitize";
 import { SocialIcon } from "@/components/shared/SocialIcon";
+import { TurnstileWidget } from "@/components/shared/TurnstileWidget";
 
 interface FooterProps {
   siteName: string;
@@ -19,6 +20,7 @@ interface FooterProps {
   contactAddress?: string;
   activePageKeys?: string[];
   socials: SocialLink[];
+  turnstileEnabled?: boolean;
 }
 
 export function Footer({
@@ -32,9 +34,15 @@ export function Footer({
   contactAddress,
   activePageKeys,
   socials,
+  turnstileEnabled = false,
 }: FooterProps) {
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [showTurnstile, setShowTurnstile] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [resetSignal, setResetSignal] = useState(0);
+
+  const handleToken = useCallback((t: string) => setTurnstileToken(t), []);
 
   const allowed = activePageKeys ? new Set(activePageKeys) : null;
   const isOn = (key: string) => !allowed || allowed.has(key);
@@ -43,15 +51,27 @@ export function Footer({
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim()) return;
+    if (turnstileEnabled && !turnstileToken) {
+      setShowTurnstile(true);
+      toast.info("Please complete the security verification below.");
+      return;
+    }
     setSubmitting(true);
     try {
       await apiFetch("/api/newsletter/subscribe", {
         method: "POST",
-        body: JSON.stringify({ email: email.trim(), source: "footer" }),
+        body: JSON.stringify({
+          email: email.trim(),
+          source: "footer",
+          turnstile_token: turnstileEnabled ? turnstileToken : undefined,
+        }),
       });
       toast.success("Subscribed to research dispatches!");
       setEmail("");
+      setTurnstileToken("");
+      setShowTurnstile(false);
     } catch (err) {
+      if (turnstileEnabled) setResetSignal((s) => s + 1);
       toast.error(err instanceof Error ? err.message : "Could not subscribe");
     } finally {
       setSubmitting(false);
@@ -76,22 +96,38 @@ export function Footer({
             <h2 className="font-serif text-2xl sm:text-3xl text-white leading-tight">
               Follow our latest models, papers, and shipped systems.
             </h2>
-            <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2.5 pt-1 max-w-md">
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@organization.com"
-                className="flex-1 h-11 rounded-full border border-white/20 bg-white/5 px-4 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-[#FCCF00]"
-              />
-              <button
-                type="submit"
-                disabled={submitting}
-                className="h-11 rounded-full bg-[#FCCF00] px-5 text-sm font-semibold text-[#1D2023] hover:bg-[#E5BC00] transition-colors disabled:opacity-60 cursor-pointer shrink-0"
-              >
-                {submitting ? "Joining..." : "Subscribe"}
-              </button>
+            <form onSubmit={handleSubscribe} className="space-y-3 pt-1 max-w-md">
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onFocus={() => {
+                    if (turnstileEnabled && !showTurnstile) setShowTurnstile(true);
+                  }}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (turnstileEnabled && !showTurnstile) setShowTurnstile(true);
+                  }}
+                  placeholder="you@organization.com"
+                  className="flex-1 h-11 rounded-full border border-white/20 bg-white/5 px-4 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-[#FCCF00]"
+                />
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="h-11 rounded-full bg-[#FCCF00] px-5 text-sm font-semibold text-[#1D2023] hover:bg-[#E5BC00] transition-colors disabled:opacity-60 cursor-pointer shrink-0"
+                >
+                  {submitting ? "Joining..." : "Subscribe"}
+                </button>
+              </div>
+              {turnstileEnabled && showTurnstile && (
+                <TurnstileWidget
+                  enabled={true}
+                  theme="dark"
+                  onToken={handleToken}
+                  resetSignal={resetSignal}
+                />
+              )}
             </form>
           </div>
 

@@ -119,7 +119,7 @@ func main() {
 		public.NewPublicationController(db),
 		public.NewTeamMemberController(db),
 		public.NewInquiryController(db, turnstileSvc, outboxSvc),
-		public.NewNewsletterController(db),
+		public.NewNewsletterController(db, turnstileSvc),
 		public.NewSearchController(db),
 		public.NewAnalyticsController(db),
 		public.NewNotificationController(db),

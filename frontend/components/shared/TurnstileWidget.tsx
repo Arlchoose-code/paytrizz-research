@@ -25,9 +25,15 @@ interface TurnstileWidgetProps {
   enabled: boolean;
   onToken: (token: string) => void;
   resetSignal?: number;
+  theme?: "light" | "dark" | "auto";
 }
 
-export function TurnstileWidget({ enabled, onToken, resetSignal = 0 }: TurnstileWidgetProps) {
+export function TurnstileWidget({
+  enabled,
+  onToken,
+  resetSignal = 0,
+  theme = "light",
+}: TurnstileWidgetProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const widgetIdRef = useRef<string | null>(null);
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
@@ -36,6 +42,7 @@ export function TurnstileWidget({ enabled, onToken, resetSignal = 0 }: Turnstile
     if (!enabled || !siteKey || !containerRef.current) return;
 
     let cancelled = false;
+    let existingScript: HTMLElement | null = null;
     const renderWidget = () => {
       if (cancelled || !containerRef.current || !window.turnstile) return;
       if (widgetIdRef.current) {
@@ -47,7 +54,7 @@ export function TurnstileWidget({ enabled, onToken, resetSignal = 0 }: Turnstile
       }
       widgetIdRef.current = window.turnstile.render(containerRef.current, {
         sitekey: siteKey,
-        theme: "light",
+        theme,
         callback: (token) => onToken(token),
         "expired-callback": () => onToken(""),
         "error-callback": () => onToken(""),
@@ -59,6 +66,7 @@ export function TurnstileWidget({ enabled, onToken, resetSignal = 0 }: Turnstile
     } else {
       const existing = document.getElementById("cf-turnstile-script");
       if (existing) {
+        existingScript = existing;
         existing.addEventListener("load", renderWidget);
       } else {
         const script = document.createElement("script");
@@ -73,6 +81,9 @@ export function TurnstileWidget({ enabled, onToken, resetSignal = 0 }: Turnstile
 
     return () => {
       cancelled = true;
+      if (existingScript) {
+        existingScript.removeEventListener("load", renderWidget);
+      }
       if (widgetIdRef.current && window.turnstile) {
         try {
           window.turnstile.remove(widgetIdRef.current);
@@ -82,7 +93,7 @@ export function TurnstileWidget({ enabled, onToken, resetSignal = 0 }: Turnstile
         widgetIdRef.current = null;
       }
     };
-  }, [enabled, siteKey, onToken]);
+  }, [enabled, siteKey, onToken, theme]);
 
   useEffect(() => {
     if (resetSignal > 0 && widgetIdRef.current && window.turnstile) {
@@ -98,8 +109,12 @@ export function TurnstileWidget({ enabled, onToken, resetSignal = 0 }: Turnstile
   if (!enabled) return null;
 
   if (!siteKey) {
+    const noticeCls =
+      theme === "dark"
+        ? "rounded-lg border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200"
+        : "rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800";
     return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+      <div className={noticeCls}>
         Security verification is enabled but NEXT_PUBLIC_TURNSTILE_SITE_KEY is not configured.
       </div>
     );

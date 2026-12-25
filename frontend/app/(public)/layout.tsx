@@ -91,6 +91,7 @@ export default async function PublicLayout({ children }: { children: React.React
         contactAddress={settings.contact_address}
         activePageKeys={activePageKeys}
         socials={socials || []}
+        turnstileEnabled={String(settings.feature_turnstile) === "true"}
       />
     </div>
   );

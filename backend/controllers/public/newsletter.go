@@ -7,6 +7,7 @@ import (
 
 	"paytrizz-research-backend/helpers"
 	"paytrizz-research-backend/models"
+	"paytrizz-research-backend/services"
 	"paytrizz-research-backend/structs"
 
 	"github.com/gin-gonic/gin"
@@ -14,11 +15,12 @@ import (
 )
 
 type NewsletterController struct {
-	db *gorm.DB
+	db               *gorm.DB
+	turnstileService *services.TurnstileService
 }
 
-func NewNewsletterController(db *gorm.DB) *NewsletterController {
-	return &NewsletterController{db: db}
+func NewNewsletterController(db *gorm.DB, turnstileService *services.TurnstileService) *NewsletterController {
+	return &NewsletterController{db: db, turnstileService: turnstileService}
 }
 
 func (ctrl *NewsletterController) Subscribe(c *gin.Context) {
@@ -30,6 +32,17 @@ func (ctrl *NewsletterController) Subscribe(c *gin.Context) {
 	if strings.TrimSpace(req.Website) != "" {
 		helpers.RespondSuccess(c, http.StatusOK, "Subscribed to release updates", nil)
 		return
+	}
+
+	if ctrl.turnstileService != nil {
+		if ok, err := ctrl.turnstileService.VerifyToken(req.TurnstileToken, c.ClientIP()); !ok || err != nil {
+			msg := "Please complete the verification challenge."
+			if err != nil {
+				msg = err.Error()
+			}
+			helpers.RespondError(c, http.StatusBadRequest, msg)
+			return
+		}
 	}
 
 	email := strings.ToLower(helpers.StripCRLF(req.Email))
