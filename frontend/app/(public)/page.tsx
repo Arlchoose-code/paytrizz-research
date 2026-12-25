@@ -59,6 +59,7 @@ export default async function HomePage() {
 
   const flagship = models[0];
   const featuredWork = projects[0];
+  const moreWork = projects.slice(1, 3);
 
   const heroEyebrow = hero?.eyebrow || "AI Research & Applied Engineering Lab";
   const heroHeadline = hero?.headline || "";
@@ -264,7 +265,7 @@ export default async function HomePage() {
                 <div className="flex items-center justify-between pt-4 border-t border-[#E5E2D9] font-mono text-xs">
                   <span className="text-[#5A6068]">
                     {featuredWork.contributors?.length
-                      ? `${featuredWork.contributors.length} contributors`
+                      ? `${featuredWork.contributors.length} ${featuredWork.contributors.length === 1 ? "contributor" : "contributors"}`
                       : "Full-Stack Case Study"}
                   </span>
                   <span className="text-[#1D2023] font-semibold group-hover:translate-x-0.5 transition-transform">
@@ -275,27 +276,101 @@ export default async function HomePage() {
             </Link>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {research.slice(0, 2).map((pub) => (
-              <Link
-                key={pub.id}
-                href={`/research/${pub.slug}`}
-                className="editorial-card group rounded-2xl border border-[#E5E2D9] bg-white p-7 flex flex-col justify-between gap-5 hover:border-[#1D2023]"
-              >
-                <div className="space-y-3">
-                  <span className="eyebrow-label">Research · {pub.reading_minutes} min read</span>
-                  <h3 className="font-serif text-2xl text-[#1D2023] group-hover:underline decoration-[#FCCF00] decoration-2 underline-offset-4">
-                    {pub.title}
-                  </h3>
-                  <p className="text-sm text-[#5A6068] line-clamp-3">{pub.excerpt}</p>
-                </div>
-                <div className="flex items-center justify-between text-xs font-mono text-[#5A6068] pt-3 border-t border-[#E5E2D9]">
-                  <span>{formatDate(pub.published_at || pub.created_at)}</span>
-                  <span className="text-[#1D2023] group-hover:translate-x-0.5 transition-transform">Read paper ↗</span>
-                </div>
-              </Link>
-            ))}
-          </div>
+          {moreWork.length > 0 && (
+            <div className={`grid grid-cols-1 ${moreWork.length > 1 ? "md:grid-cols-2" : ""} gap-6`}>
+              {moreWork.map((w) => {
+                const wCover = w.cover_media?.path_medium || w.cover_media?.path_original;
+                return (
+                  <Link
+                    key={w.id}
+                    href={`/work/${w.slug}`}
+                    className="editorial-card group rounded-2xl overflow-hidden border border-[#E5E2D9] bg-white flex flex-col hover:border-[#1D2023]"
+                  >
+                    <div className="aspect-[16/10] bg-[#1D2023] flex items-center justify-center overflow-hidden">
+                      {wCover ? (
+                        <img
+                          src={wCover}
+                          alt={w.title}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                        />
+                      ) : (
+                        <div className="p-8 text-center space-y-2">
+                          <span className="inline-block h-2.5 w-2.5 bg-[#FCCF00]" />
+                          <div className="font-serif text-2xl text-white">{w.title}</div>
+                          <div className="font-mono text-[11px] text-white/50 uppercase tracking-widest">
+                            {w.client_name || "Case Study"}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    <div className="p-6 flex-1 flex flex-col justify-between gap-4">
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#5A6068]">
+                          {w.category?.name && (
+                            <span className="rounded-full bg-[#FFF5C2] px-2.5 py-0.5 text-[#1D2023]">
+                              {w.category.name}
+                            </span>
+                          )}
+                          {w.client_name && <span>{w.client_name}</span>}
+                        </div>
+                        <h3 className="font-serif text-2xl text-[#1D2023] group-hover:underline decoration-[#FCCF00] decoration-2 underline-offset-4">
+                          {w.title}
+                        </h3>
+                        <p className="text-sm text-[#5A6068] line-clamp-2 leading-relaxed">{w.excerpt}</p>
+                      </div>
+                      <div className="flex items-center justify-between pt-3 border-t border-[#E5E2D9] font-mono text-xs">
+                        <span className="text-[#5A6068]">
+                          {w.contributors?.length
+                            ? `${w.contributors.length} ${w.contributors.length === 1 ? "contributor" : "contributors"}`
+                            : "Case Study"}
+                        </span>
+                        <span className="text-[#1D2023] font-semibold group-hover:translate-x-0.5 transition-transform">
+                          Read Case Study ↗
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+
+          {research.length > 0 && (
+            <div className="pt-8 border-t border-[#E5E2D9] space-y-6">
+              <div className="flex items-end justify-between gap-4">
+                <span className="eyebrow-label">Research &amp; Technical Reports</span>
+                <Link
+                  href="/research"
+                  className="font-mono text-xs uppercase tracking-widest text-[#1D2023] underline decoration-[#FCCF00] decoration-2 underline-offset-4 hover:bg-[#FFF5C2] px-1 transition-colors"
+                >
+                  All Research ↗
+                </Link>
+              </div>
+              <div className={`grid grid-cols-1 ${research.length > 1 ? "md:grid-cols-2" : ""} gap-6`}>
+                {research.slice(0, 2).map((pub) => (
+                  <Link
+                    key={pub.id}
+                    href={`/research/${pub.slug}`}
+                    className="editorial-card group rounded-2xl border border-[#E5E2D9] bg-white p-7 flex flex-col justify-between gap-5 hover:border-[#1D2023]"
+                  >
+                    <div className="space-y-3">
+                      <span className="eyebrow-label">Research · {pub.reading_minutes} min read</span>
+                      <h3 className="font-serif text-2xl sm:text-3xl text-[#1D2023] group-hover:underline decoration-[#FCCF00] decoration-2 underline-offset-4">
+                        {pub.title}
+                      </h3>
+                      <p className="text-sm sm:text-base text-[#5A6068] line-clamp-3 max-w-3xl">{pub.excerpt}</p>
+                    </div>
+                    <div className="flex items-center justify-between text-xs font-mono text-[#5A6068] pt-3 border-t border-[#E5E2D9]">
+                      <span>{formatDate(pub.published_at || pub.created_at)}</span>
+                      <span className="text-[#1D2023] font-semibold group-hover:translate-x-0.5 transition-transform">Read paper ↗</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
       )}

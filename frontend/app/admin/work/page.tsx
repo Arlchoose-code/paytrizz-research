@@ -131,8 +131,8 @@ export default function AdminWorkPage() {
     setOpen(true);
   };
 
-  const save = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const save = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     setSaving(true);
     const payload = {
       title,
@@ -209,7 +209,7 @@ export default function AdminWorkPage() {
         </form>
       </div>
 
-      <div className="rounded-xl border border-[#E5E2D9] bg-white overflow-x-auto">
+      <div className="rounded-xl border border-[#E5E2D9] bg-white overflow-x-auto max-w-full min-w-0">
         <table className="w-full text-sm">
           <thead className="bg-[#FAFAF7] border-b border-[#E5E2D9] font-mono text-[11px] uppercase tracking-wider text-[#5A6068]">
             <tr>
@@ -263,7 +263,7 @@ export default function AdminWorkPage() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-4xl">
           <DialogHeader><DialogTitle>{editing ? `Edit ${editing.title}` : "Add New Project"}</DialogTitle></DialogHeader>
-          <form onSubmit={save} className="space-y-5">
+          <form onSubmit={(e) => e.preventDefault()} className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5"><Label>Project Title *</Label><Input required value={title} onChange={(e) => setTitle(e.target.value)} /></div>
               <div className="space-y-1.5"><Label>Client Name</Label><Input value={clientName} onChange={(e) => setClientName(e.target.value)} /></div>
@@ -323,8 +323,8 @@ export default function AdminWorkPage() {
               <ImagePickerDialog module="work" mediaId={cover?.id || null} previewUrl={cover?.path_thumb || cover?.path_original} onChange={setCover} />
             </div>
 
-            <div className="space-y-3 rounded-xl border border-[#E5E2D9] bg-[#FAFAF7] p-4">
-              <div className="flex items-center justify-between">
+            <div className="space-y-3 rounded-xl border border-[#E5E2D9] bg-[#FAFAF7] p-4 min-w-0">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 min-w-0">
                 <Label>Project Gallery Images</Label>
                 <ImagePickerDialog
                   label="Add Gallery Image"
@@ -381,7 +381,18 @@ export default function AdminWorkPage() {
 
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-              <Button type="submit" variant="accent" disabled={saving}>{saving ? "Saving..." : "Save Project"}</Button>
+              <Button
+                type="button"
+                variant="accent"
+                disabled={saving}
+                onClick={(e) => {
+                  const form = e.currentTarget.form;
+                  if (form && !form.reportValidity()) return;
+                  void save();
+                }}
+              >
+                {saving ? "Saving..." : "Save Project"}
+              </Button>
             </div>
           </form>
         </DialogContent>

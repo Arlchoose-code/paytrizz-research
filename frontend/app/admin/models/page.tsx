@@ -150,8 +150,8 @@ export default function AdminModelsPage() {
     setOpen(true);
   };
 
-  const save = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const save = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     setSaving(true);
     const payload = {
       name,
@@ -290,7 +290,7 @@ export default function AdminModelsPage() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-4xl">
           <DialogHeader><DialogTitle>{editing ? `Edit ${editing.name}` : "Add New AI Model"}</DialogTitle></DialogHeader>
-          <form onSubmit={save} className="space-y-5">
+          <form onSubmit={(e) => e.preventDefault()} className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2 space-y-1.5"><Label>Model Name *</Label><Input required value={name} onChange={(e) => setName(e.target.value)} /></div>
               <div className="space-y-1.5"><Label>Version</Label><Input value={version} onChange={(e) => setVersion(e.target.value)} /></div>
@@ -399,7 +399,18 @@ export default function AdminModelsPage() {
             </div>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-              <Button type="submit" variant="accent" disabled={saving}>{saving ? "Saving..." : "Save Model"}</Button>
+              <Button
+                type="button"
+                variant="accent"
+                disabled={saving}
+                onClick={(e) => {
+                  const form = e.currentTarget.form;
+                  if (form && !form.reportValidity()) return;
+                  void save();
+                }}
+              >
+                {saving ? "Saving..." : "Save Model"}
+              </Button>
             </div>
           </form>
         </DialogContent>

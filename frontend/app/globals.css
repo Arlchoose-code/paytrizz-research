@@ -155,6 +155,8 @@ body {
 /* 1:1 Rich-Text Editorial Prose (shared by TipTap editor, preview, and public pages) */
 .editorial-prose {
   max-width: none;
+  min-width: 0;
+  overflow-wrap: break-word;
   color: #2A2E33;
   line-height: 1.72;
 }
@@ -281,6 +283,15 @@ body {
   border-collapse: collapse;
   margin: 1.25rem 0;
   font-size: 0.92rem;
+}
+
+@media (max-width: 767px) {
+  .editorial-prose table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
 }
 
 .editorial-prose th,

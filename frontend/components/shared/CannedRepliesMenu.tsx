@@ -116,7 +116,7 @@ export function CannedRepliesMenu({
       {open && (
         <>
           <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
-          <div className={`absolute ${align === "right" ? "right-0" : "left-0"} bottom-10 z-40 w-72 rounded-xl border border-[#D4D0C5] bg-white p-2 shadow-xl space-y-1`}>
+          <div className={`absolute ${align === "right" ? "right-0" : "left-0"} bottom-10 z-40 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-[#D4D0C5] bg-white p-2 shadow-xl space-y-1`}>
             <div className="flex items-center justify-between px-2 py-1 border-b border-[#E5E2D9]">
               <span className="font-mono text-[10px] uppercase tracking-wider text-[#5A6068]">Insert Reply</span>
               <button

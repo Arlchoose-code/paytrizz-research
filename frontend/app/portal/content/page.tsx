@@ -215,8 +215,8 @@ export default function PortalContentPage() {
     setOpen(true);
   };
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submit = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     const st = submitForReview ? "pending" : "draft";
     const safeContent = content || "<p>Draft content.</p>";
     const contribPayload = contributors.map((c, i) => ({
@@ -490,7 +490,7 @@ export default function PortalContentPage() {
           <DialogHeader>
             <DialogTitle>{editing ? `Edit ${KIND_LABELS[kind]} Draft` : `Create ${KIND_LABELS[kind]} Draft`}</DialogTitle>
           </DialogHeader>
-          <form onSubmit={submit} className="space-y-4">
+          <form onSubmit={(e) => e.preventDefault()} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2 space-y-1.5">
                 <Label>Title / Name *</Label>
@@ -593,8 +593,8 @@ export default function PortalContentPage() {
                   <div className="space-y-1"><Label>Solution</Label><Textarea rows={2} value={solution} onChange={(e) => setSolution(e.target.value)} /></div>
                   <div className="space-y-1"><Label>Result</Label><Textarea rows={2} value={result} onChange={(e) => setResult(e.target.value)} /></div>
                 </div>
-                <div className="space-y-2 rounded-xl border border-[#E5E2D9] bg-[#FAFAF7] p-3">
-                  <div className="flex items-center justify-between">
+                <div className="space-y-2 rounded-xl border border-[#E5E2D9] bg-[#FAFAF7] p-3 min-w-0">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 min-w-0">
                     <Label>Gallery Images</Label>
                     <ImagePickerDialog
                       label="Add Gallery Image"
@@ -672,7 +672,17 @@ export default function PortalContentPage() {
             </label>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-              <Button type="submit" variant="accent">{submitForReview ? "Submit for Review" : "Save Draft"}</Button>
+              <Button
+                type="button"
+                variant="accent"
+                onClick={(e) => {
+                  const form = e.currentTarget.form;
+                  if (form && !form.reportValidity()) return;
+                  void submit();
+                }}
+              >
+                {submitForReview ? "Submit for Review" : "Save Draft"}
+              </Button>
             </div>
           </form>
         </DialogContent>

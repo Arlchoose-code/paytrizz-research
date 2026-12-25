@@ -115,8 +115,8 @@ export default function AdminPublicationsPage() {
     setOpen(true);
   };
 
-  const save = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const save = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     setSaving(true);
     const payload = {
       type,
@@ -262,7 +262,7 @@ export default function AdminPublicationsPage() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-4xl">
           <DialogHeader><DialogTitle>{editing ? `Edit Publication` : "New Publication"}</DialogTitle></DialogHeader>
-          <form onSubmit={save} className="space-y-4">
+          <form onSubmit={(e) => e.preventDefault()} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2 space-y-1.5"><Label>Title *</Label><Input required value={title} onChange={(e) => setTitle(e.target.value)} /></div>
               <div className="space-y-1.5">
@@ -331,7 +331,18 @@ export default function AdminPublicationsPage() {
             <div className="space-y-1.5"><Label>BibTeX</Label><Textarea value={bibtex} onChange={(e) => setBibtex(e.target.value)} rows={3} /></div>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-              <Button type="submit" variant="accent" disabled={saving}>{saving ? "Saving..." : "Save"}</Button>
+              <Button
+                type="button"
+                variant="accent"
+                disabled={saving}
+                onClick={(e) => {
+                  const form = e.currentTarget.form;
+                  if (form && !form.reportValidity()) return;
+                  void save();
+                }}
+              >
+                {saving ? "Saving..." : "Save"}
+              </Button>
             </div>
           </form>
         </DialogContent>

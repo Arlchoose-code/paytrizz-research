@@ -59,15 +59,15 @@ export function ListingFilterBar({
   const hasFilters = Boolean(currentSearch || currentCat || currentTag);
 
   return (
-    <div className="space-y-3 rounded-2xl border border-[#E5E2D9] bg-[#FAFAF7] p-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-[200px]">
+    <div className="space-y-3 rounded-2xl border border-[#E5E2D9] bg-[#FAFAF7] p-4 min-w-0">
+      <div className="flex flex-wrap items-center gap-3 min-w-0">
+        <div className="relative w-full min-w-0 sm:flex-1 sm:min-w-[200px]">
           <Search className="h-4 w-4 text-[#8E939A] absolute left-3 top-1/2 -translate-y-1/2" />
           <Input
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder={placeholder}
-            className="pl-9 bg-white h-10"
+            className="pl-9 bg-white h-10 w-full"
           />
         </div>
 
@@ -76,7 +76,7 @@ export function ListingFilterBar({
             value={currentCat}
             onChange={(e) => applyParams({ category: e.target.value })}
             aria-label="Filter by category"
-            className="h-10 rounded-lg border border-[#D4D0C5] bg-white px-3 text-sm text-[#1D2023]"
+            className="h-10 w-full sm:w-auto min-w-0 rounded-lg border border-[#D4D0C5] bg-white px-3 text-sm text-[#1D2023]"
           >
             <option value="">All Categories</option>
             {categories.map((c) => (
@@ -141,60 +141,70 @@ export function ListingFilterBar({
               })}
 
               {remainingCount > 0 && (
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setMoreOpen((v) => !v)}
-                    className="inline-flex items-center gap-1 rounded-full border border-dashed border-[#D4D0C5] bg-white px-2.5 py-1 text-[11px] font-mono text-[#1D2023] hover:border-[#1D2023] cursor-pointer"
-                  >
-                    More tags (+{remainingCount})
-                    <ChevronDown className={`h-3 w-3 transition-transform ${moreOpen ? "rotate-180" : ""}`} />
-                  </button>
-                  {moreOpen && (
-                    <div className="absolute left-0 top-9 z-30 w-72 rounded-xl border border-[#D4D0C5] bg-white p-3 shadow-lg space-y-2">
-                      <div className="relative">
-                        <Search className="h-3.5 w-3.5 text-[#8E939A] absolute left-2.5 top-1/2 -translate-y-1/2" />
-                        <Input
-                          value={tagQuery}
-                          onChange={(e) => setTagQuery(e.target.value)}
-                          placeholder="Filter tags..."
-                          className="h-8 pl-8 text-xs"
-                        />
-                      </div>
-                      <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-1">
-                        {filteredTags.length === 0 ? (
-                          <span className="text-xs text-[#8E939A] py-2">No matching tags.</span>
-                        ) : (
-                          filteredTags.map((t) => {
-                            const active = currentTag === t.slug;
-                            return (
-                              <button
-                                key={t.id}
-                                type="button"
-                                onClick={() => {
-                                  applyParams({ tag: active ? "" : t.slug });
-                                  setMoreOpen(false);
-                                }}
-                                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-mono transition-colors cursor-pointer ${
-                                  active
-                                    ? "border-[#1D2023] bg-[#1D2023] text-[#FCCF00]"
-                                    : "border-[#D4D0C5] bg-[#FAFAF7] text-[#5A6068] hover:border-[#1D2023] hover:text-[#1D2023]"
-                                }`}
-                              >
-                                <span>{t.name}</span>
-                                {typeof t.usage_count === "number" && (
-                                  <span className="text-[10px] opacity-70">{t.usage_count}</span>
-                                )}
-                              </button>
-                            );
-                          })
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
+                <button
+                  type="button"
+                  aria-expanded={moreOpen}
+                  onClick={() => setMoreOpen((v) => !v)}
+                  className="inline-flex items-center gap-1 rounded-full border border-dashed border-[#D4D0C5] bg-white px-2.5 py-1 text-[11px] font-mono text-[#1D2023] hover:border-[#1D2023] cursor-pointer"
+                >
+                  More tags (+{remainingCount})
+                  <ChevronDown className={`h-3 w-3 transition-transform ${moreOpen ? "rotate-180" : ""}`} />
+                </button>
               )}
             </div>
+
+            {remainingCount > 0 && moreOpen && (
+              <div className="w-full min-w-0 rounded-xl border border-[#D4D0C5] bg-white p-3 shadow-sm space-y-2.5">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="relative flex-1 min-w-0">
+                    <Search className="h-3.5 w-3.5 text-[#8E939A] absolute left-2.5 top-1/2 -translate-y-1/2" />
+                    <Input
+                      value={tagQuery}
+                      onChange={(e) => setTagQuery(e.target.value)}
+                      placeholder="Filter tags..."
+                      className="h-8 pl-8 text-xs w-full"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setMoreOpen(false)}
+                    aria-label="Close tag filter"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E5E2D9] text-[#5A6068] hover:border-[#1D2023] hover:text-[#1D2023] cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-1">
+                  {filteredTags.length === 0 ? (
+                    <span className="text-xs text-[#8E939A] py-2">No matching tags.</span>
+                  ) : (
+                    filteredTags.map((t) => {
+                      const active = currentTag === t.slug;
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => {
+                            applyParams({ tag: active ? "" : t.slug });
+                            setMoreOpen(false);
+                          }}
+                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-mono transition-colors cursor-pointer ${
+                            active
+                              ? "border-[#1D2023] bg-[#1D2023] text-[#FCCF00]"
+                              : "border-[#D4D0C5] bg-[#FAFAF7] text-[#5A6068] hover:border-[#1D2023] hover:text-[#1D2023]"
+                          }`}
+                        >
+                          <span>{t.name}</span>
+                          {typeof t.usage_count === "number" && (
+                            <span className="text-[10px] opacity-70">{t.usage_count}</span>
+                          )}
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         );
       })()}

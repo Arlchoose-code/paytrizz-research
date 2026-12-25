@@ -144,7 +144,7 @@ export function ImagePickerDialog({
   const resolvedPreview = resolveMediaSrc(previewUrl, mediaId, endpoint);
 
   return (
-    <div className="flex items-center gap-3 min-w-0">
+    <div className="flex flex-wrap items-center gap-3 min-w-0">
       <div
         className={`shrink-0 overflow-hidden rounded-lg border border-[#E5E2D9] flex items-center justify-center ${
           isSquareThumb || kind === "document" ? "h-16 w-16" : "h-16 w-24"
